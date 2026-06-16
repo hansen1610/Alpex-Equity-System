@@ -29,7 +29,7 @@ class OHLCV(Base):
     instrument_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("instrument.id", ondelete="CASCADE"), nullable=False
     )
-    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, primary_key=True)
     granularity: Mapped[str] = mapped_column(String(8), nullable=False, default="1d")
     open: Mapped[float] = mapped_column(Numeric(19, 4), nullable=False)
     high: Mapped[float] = mapped_column(Numeric(19, 4), nullable=False)

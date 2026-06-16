@@ -68,7 +68,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["instrument_id"], ["instrument.id"], ondelete="CASCADE", name=op.f("fk_ohlcv_instrument_id_instrument")
         ),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_ohlcv")),
+        sa.PrimaryKeyConstraint("id", "ts", name=op.f("pk_ohlcv")),
         sa.UniqueConstraint("instrument_id", "granularity", "ts", name="uq_ohlcv_inst_gran_ts"),
     )
     op.create_index("ix_ohlcv_ts", "ohlcv", ["ts"])

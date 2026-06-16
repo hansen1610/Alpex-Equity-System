@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: alpex
       POSTGRES_DB: alpex
     ports:
-      - "5432:5432"
+      - "5435:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
@@ -23,7 +23,7 @@ services:
     image: redis:7-alpine
     container_name: alpex-redis
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
       - redisdata:/data
     healthcheck:

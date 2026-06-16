@@ -75,9 +75,13 @@ async def seeded(db_session, db_ready):
 async def client():
     from httpx import ASGITransport, AsyncClient
 
+    from app.core.db import dispose_engine
     from app.main import create_app
 
     app = create_app()
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
+    # Dispose the global engine so it doesn't leak onto the next test's event loop
+    # (asyncpg connections are bound to the loop they were created on).
+    await dispose_engine()

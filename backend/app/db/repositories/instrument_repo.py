@@ -19,10 +19,14 @@ async def get_instrument(session: AsyncSession, symbol: str) -> Instrument | Non
 async def get_or_create_instrument(
     session: AsyncSession, symbol: str, **fields: object
 ) -> Instrument:
+    # exchange is NOT NULL with no server default; ensure a value so raw pg_insert
+    # is valid and the ON CONFLICT set_ is never empty.
+    fields = dict(fields)
+    fields.setdefault("exchange", "IDX")
     stmt = (
         pg_insert(Instrument)
         .values(symbol=symbol, **fields)
-        .on_conflict_do_update(index_elements=["symbol"], set_=dict(fields))
+        .on_conflict_do_update(index_elements=["symbol"], set_=fields)
         .returning(Instrument)
     )
     result = await session.execute(stmt)
