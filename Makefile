@@ -42,8 +42,8 @@ analyze:        ## Gitnexus: index the repo into the knowledge graph
 reindex:        ## Gitnexus: re-analyze after significant changes
 	npx -y gitnexus@latest analyze --embeddings --skills
 
-gn-check:       ## Gitnexus: detect circular imports (MUST be zero)
-	npx -y gitnexus@latest check
+gn-status:      ## Gitnexus: index status for current repo
+	npx -y gitnexus@latest status
 
 gn-changes:     ## Gitnexus: show graph delta since last analyze
 	npx -y gitnexus@latest detect-changes

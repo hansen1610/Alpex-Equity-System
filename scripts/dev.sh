@@ -23,7 +23,8 @@ case "$cmd" in
   lint)     "$PY_BIN" -m ruff check backend; "$PY_BIN" -m mypy backend/app ;;
   analyze)  npx -y gitnexus@latest analyze --embeddings --skills ;;
   reindex)  npx -y gitnexus@latest analyze --embeddings --skills ;;
-  gn-check) npx -y gitnexus@latest check ;;
+  gn-status) npx -y gitnexus@latest status ;;
+  gn-impact) npx -y gitnexus@latest impact "${2:-}" ;;
   gn-changes) npx -y gitnexus@latest detect-changes ;;
   help|*)
     cat <<EOF
@@ -36,8 +37,9 @@ Alpex dev commands (run from repo root):
   bash scripts/dev.sh run         # uvicorn (hot reload on :8000)
   bash scripts/dev.sh test        # pytest [extra args]
   bash scripts/dev.sh lint        # ruff + mypy
-  bash scripts/dev.sh analyze     # gitnexus analyze (needs VS Build Tools for tree-sitter)
-  bash scripts/dev.sh gn-check    # gitnexus circular-import check (must be 0)
+  bash scripts/dev.sh analyze     # gitnexus analyze (prebuilt tree-sitter — no compiler needed)
+  bash scripts/dev.sh gn-status   # gitnexus index status
+  bash scripts/dev.sh gn-impact S # gitnexus blast radius for symbol S
   bash scripts/dev.sh gn-changes  # gitnexus graph delta
 EOF
     ;;

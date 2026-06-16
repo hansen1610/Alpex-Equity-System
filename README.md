@@ -36,20 +36,19 @@ bash scripts/dev.sh seed                      # load data/seed/{LQ45,IDX80,Kompa
 bash scripts/dev.sh run                       # uvicorn on http://localhost:8000 (docs at /docs)
 bash scripts/dev.sh test                      # pytest (unit + network-gated smoke)
 
-# 3. observe with Gitnexus (needs VS Build Tools for tree-sitter — see below)
-bash scripts/dev.sh analyze                   # gitnexus analyze --embeddings --skills
-bash scripts/dev.sh gn-check                  # circular-import check — MUST be 0
+# 3. observe with Gitnexus (prebuilt tree-sitter — no compiler needed)
+bash scripts/dev.sh analyze                   # gitnexus analyze (index the repo)
+bash scripts/dev.sh gn-impact get_history     # blast radius of a symbol
 ```
 
 > `make` is **not** installed on this machine → use `bash scripts/dev.sh <cmd>` or the
 > equivalent `npm run ...` scripts. A `Makefile` documents the same commands for other envs.
 
-### ⚠️ Two environment blockers
+### ⚠️ Environment notes
 1. **Python**: use `py -3.12`. The default `python` is 3.15 alpha — the ML stack (torch/xgboost/
    lightgbm) has no wheels for it. See [docs/adr/0005-python-312-venv.md](docs/adr/0005-python-312-venv.md).
-2. **Gitnexus `analyze`**: compiles native tree-sitter grammars via node-gyp, which needs MSVC
-   (`cl.exe`). Install **"Build Tools for Visual Studio 2022" → "Desktop development with C++"**,
-   or run `analyze` from a *"x64 Native Tools Command Prompt for VS 2022"*.
+2. **Gitnexus**: `analyze` works out of the box — v1.6.7 ships **prebuilt** tree-sitter grammars
+   (no MSVC/`cl.exe` needed; verified on this machine). Only **Docker** must be running for the DB stack.
 
 ## Key APIs (Phase 1)
 | Method | Path | Purpose |

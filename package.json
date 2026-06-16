@@ -7,7 +7,7 @@
     "analyze": "npx -y gitnexus@latest analyze --embeddings --skills",
     "reindex": "npx -y gitnexus@latest analyze --embeddings --skills",
     "analyze:full": "npx -y gitnexus@latest analyze --force --embeddings --skills",
-    "gn-check": "npx -y gitnexus@latest check",
+    "gn-status": "npx -y gitnexus@latest status",
     "gn-changes": "npx -y gitnexus@latest detect-changes",
     "gn-context": "npx -y gitnexus@latest context",
     "gn-impact": "npx -y gitnexus@latest impact",

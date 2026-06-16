@@ -7,15 +7,16 @@ monorepo is scaffolded before engines are filled in.
 
 ## Commands
 ```bash
-bash scripts/dev.sh analyze      # gitnexus analyze --embeddings --skills  (first/full index)
+bash scripts/dev.sh analyze      # gitnexus analyze (first/full index; --embeddings --skills optional)
 bash scripts/dev.sh reindex      # re-analyze after significant changes
-bash scripts/dev.sh gn-check     # circular-import check  — MUST report 0
+bash scripts/dev.sh gn-status    # index status / freshness for current repo
+bash scripts/dev.sh gn-impact S  # blast radius of symbol S  (e.g. gn-impact get_history)
 bash scripts/dev.sh gn-changes   # graph delta since last analyze
-# via MCP (in a Claude Code session): tools context, impact, query, search, detect_changes, cypher
+# via MCP (in a Claude Code session): tools context, impact, query, search, check, detect_changes, cypher
 ```
-> First `analyze` compiles native tree-sitter grammars → needs MSVC (`cl.exe`). Install
-> "Build Tools for Visual Studio 2022" C++ workload, or run from an "x64 Native Tools Command
-> Prompt for VS 2022". REST `search`/`trees` keep working even if the MCP-over-HTTP path is flaky.
+> gitnexus 1.6.7 ships **prebuilt** tree-sitter grammars — no MSVC/`cl.exe` needed (verified: `analyze`
+> succeeded on this machine). The CLI exposes `analyze`/`impact`/`context`/`cypher`/`detect-changes`/
+> `status`. Circular-import detection (`check`) is an **MCP** tool, not a CLI command.
 
 ## Per-engine checklist
 **Before** implementing engine `X`:
@@ -23,8 +24,9 @@ bash scripts/dev.sh gn-changes   # graph delta since last analyze
 2. `gitnexus impact <interface-symbol>` — verify blast radius before editing shared interfaces.
 
 **After** implementing engine `X`:
-3. `gitnexus check` — **must report 0 circular imports.** If non-zero, the engine-to-engine rule was
-   violated (see architecture.md); refactor before committing.
+3. Confirm **no circular imports**: `python -c "import app.main"` must succeed (a runtime cycle raises
+   ImportError), and/or run the MCP `check` tool. The one-way layering rule (architecture.md) keeps this
+   true by construction.
 4. `gitnexus context EngineX` — confirm new inbound callers (router/orchestrator) and outbound deps
    (core, schemas, db) are as intended.
 5. `gitnexus detect_changes` — sanity-check the delta; no unrelated modules should have changed.
