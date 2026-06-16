@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from app.db.models.feature_snapshot import FeatureSnapshot
 from app.db.models.instrument import IndexMembership, Instrument
 from app.db.models.ohlcv import OHLCV
+from app.db.models.ranking import Ranking
 
-__all__ = ["OHLCV", "IndexMembership", "Instrument"]
+__all__ = ["OHLCV", "FeatureSnapshot", "IndexMembership", "Instrument", "Ranking"]

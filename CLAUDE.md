@@ -30,9 +30,6 @@ api/  ──>  engines/  ──>  db/, providers/, schemas/  ──>  core/
 before → `context`/`impact` (blast radius); after → `detect_changes` + confirm no new cycles.
 Circular-import safety = successful Python import of `app.main` (a runtime cycle raises ImportError)
 plus the MCP `check` tool. CLI offers `analyze`/`impact`/`context`/`cypher`/`detect-changes`/`status`.
-Commands: `npm run analyze` (index), `npm run reindex`, `npm run gn-check`, `npm run gn-changes`.
-> First `analyze` compiles native tree-sitter grammars → needs MSVC (`cl.exe`). Install
-> "Build Tools for Visual Studio 2022" C++ workload, or run from a "x64 Native Tools Command Prompt for VS 2022".
 
 ## Environment
 - Python: use **`py -3.12`** (default `python` is 3.15 alpha — ML stack has no wheels). venv: `py -3.12 -m venv .venv`.
@@ -55,7 +52,7 @@ Commands: `npm run analyze` (index), `npm run reindex`, `npm run gn-check`, `npm
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **Alpex Equity system** (1016 symbols, 1447 relationships, 19 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **Alpex Equity system** (1253 symbols, 1865 relationships, 29 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
 

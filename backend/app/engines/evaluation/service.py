@@ -1,11 +1,10 @@
-"""Daily self-evaluation (PRD §22). Win rate, profit factor, Sharpe, Sortino, drawdown."""
+"""Daily self-evaluation engine (PRD §22). Wraps the pure metrics in ``metrics.py``."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 from app.core.result import Result
-from app.engines._engine_base import StubEngine
+from app.engines._engine_base import EngineHealth, StubEngine
+from app.engines.evaluation.metrics import Trade, evaluate
 
 # PRD §22 metrics + §26 success criteria.
 EVALUATION_METRICS = (
@@ -17,15 +16,25 @@ EVALUATION_METRICS = (
 SUCCESS_TARGETS = {"profit_factor": 1.8, "sharpe_ratio": 1.5, "max_drawdown": 0.10}
 
 
-@dataclass(frozen=True, slots=True)
-class DailyEvaluation:
-    date: str
-    metrics: dict[str, float]
-
-
 class EvaluationEngine(StubEngine):
     name = "evaluation"
 
-    async def evaluate(self, trades: list[dict]) -> Result[DailyEvaluation]:
-        """Compute post-market performance metrics. Phase 4+."""
-        raise NotImplementedError("daily evaluation lands in Phase 4")
+    async def evaluate(self, trades: list[Trade]) -> Result[dict]:
+        """Compute post-market performance metrics. Empty trade list -> INSUFFICIENT_DATA."""
+        if not trades:
+            return Result.insufficient(reason="no trades to evaluate")
+        metrics = evaluate(trades)
+        metrics["meets_targets"] = all(
+            self._meets(k, metrics[k]) for k in SUCCESS_TARGETS
+        )
+        return Result.success(metrics, n_trades=len(trades))
+
+    @staticmethod
+    def _meets(key: str, value: float) -> bool:
+        target = SUCCESS_TARGETS[key]
+        if key == "max_drawdown":
+            return value < target  # lower is better
+        return value > target  # higher is better
+
+    async def healthcheck(self) -> EngineHealth:
+        return EngineHealth(status="ok", detail=f"metrics={list(EVALUATION_METRICS)}")
