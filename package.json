@@ -1,0 +1,22 @@
+{
+  "name": "alpex-equity-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Indonesian (IDX/BEI) Equity AI Trading Platform — monorepo workspace root.",
+  "scripts": {
+    "analyze": "npx -y gitnexus@latest analyze --embeddings --skills",
+    "reindex": "npx -y gitnexus@latest analyze --embeddings --skills",
+    "analyze:full": "npx -y gitnexus@latest analyze --force --embeddings --skills",
+    "gn-check": "npx -y gitnexus@latest check",
+    "gn-changes": "npx -y gitnexus@latest detect-changes",
+    "gn-context": "npx -y gitnexus@latest context",
+    "gn-impact": "npx -y gitnexus@latest impact",
+    "gn-query": "npx -y gitnexus@latest query",
+    "up": "docker compose up -d",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f backend"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

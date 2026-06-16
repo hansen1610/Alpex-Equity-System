@@ -1,0 +1,59 @@
+# Dev stack: TimescaleDB + Redis + FastAPI backend (hot-reload).
+# Usage: docker compose up -d   (or `npm run up`)
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: alpex-postgres
+    environment:
+      POSTGRES_USER: alpex
+      POSTGRES_PASSWORD: alpex
+      POSTGRES_DB: alpex
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alpex -d alpex"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: alpex-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    container_name: alpex-backend
+    env_file: .env
+    environment:
+      DB_URL: postgresql+asyncpg://alpex:alpex@postgres:5432/alpex
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --app-dir backend
+
+volumes:
+  pgdata:
+  redisdata:

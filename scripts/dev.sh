@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Dev helper (Git Bash on Windows — `make` is not installed here).
+# Usage: bash scripts/dev.sh <command>
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+PY="${PYTHON:-py -3.12}"
+VENV=".venv"
+PIP="$VENV/Scripts/pip.exe"
+PY_BIN="$VENV/Scripts/python.exe"
+
+cmd="${1:-help}"
+case "$cmd" in
+  venv)     $PY -m venv "$VENV" ;;
+  install)  $PY -m venv "$VENV" 2>/dev/null || true; "$PIP" install -e "backend[dev]" ;;
+  up)       docker compose up -d ;;
+  down)     docker compose down ;;
+  migrate)  (cd backend && "$PY_BIN" -m alembic upgrade head) ;;
+  seed)     "$PY_BIN" scripts/seed.py ;;
+  run)      (cd backend && "$PY_BIN" -m uvicorn app.main:app --reload --port 8000) ;;
+  test)     "$PY_BIN" -m pytest "${@:2}" ;;
+  lint)     "$PY_BIN" -m ruff check backend; "$PY_BIN" -m mypy backend/app ;;
+  analyze)  npx -y gitnexus@latest analyze --embeddings --skills ;;
+  reindex)  npx -y gitnexus@latest analyze --embeddings --skills ;;
+  gn-check) npx -y gitnexus@latest check ;;
+  gn-changes) npx -y gitnexus@latest detect-changes ;;
+  help|*)
+    cat <<EOF
+Alpex dev commands (run from repo root):
+  bash scripts/dev.sh venv        # create Python 3.12 venv
+  bash scripts/dev.sh install     # install backend deps into venv
+  bash scripts/dev.sh up          # docker compose up -d (postgres + redis)
+  bash scripts/dev.sh migrate     # alembic upgrade head
+  bash scripts/dev.sh seed        # load data/seed/*.csv
+  bash scripts/dev.sh run         # uvicorn (hot reload on :8000)
+  bash scripts/dev.sh test        # pytest [extra args]
+  bash scripts/dev.sh lint        # ruff + mypy
+  bash scripts/dev.sh analyze     # gitnexus analyze (needs VS Build Tools for tree-sitter)
+  bash scripts/dev.sh gn-check    # gitnexus circular-import check (must be 0)
+  bash scripts/dev.sh gn-changes  # gitnexus graph delta
+EOF
+    ;;
+esac

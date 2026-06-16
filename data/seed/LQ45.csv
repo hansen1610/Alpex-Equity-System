@@ -1,0 +1,46 @@
+symbol,name,sector
+BBCA,Bank Central Asia,banking
+BBRI,Bank Rakyat Indonesia,banking
+BMRI,Bank Mandiri,banking
+BBNI,Bank Negara Indonesia,banking
+ASII,Astra International,consumer
+TLKM,Telkom Indonesia,telecommunication
+TPIA,Chandra Asri Pacific,basic_materials
+BYAN,Bayan Resources,energy
+ADMR,Adaro Minerals Indonesia,basic_materials
+AMMN,Amman Mineral Nusantara,basic_materials
+BRPT,Barito Pacific,basic_materials
+ICBP,Indofood CBP Sukses Makmur,consumer
+INDF,Indofood Sukses Makmur,consumer
+INKP,Indah Kiat Pulp Paper,basic_materials
+INCO,Vale Indonesia,basic_materials
+INTP,Indo Cement Tunggal Prakarsa,basic_materials
+KLBF,Kalbe Farma,healthcare
+MDKA,Merdeka Copper Gold,basic_materials
+MTEL,Daya Telekomunikasi,telecommunication
+SMGR,Semen Indonesia,basic_materials
+UNTR,United Tractors,industrial
+UNVR,Unilever Indonesia,consumer
+GOTO,GoTo Gojek Tokopedia,technology
+EMTK,Elang Mahkota Teknologi,technology
+TBIG,Tower Bersama Infrastructure,infrastructure
+TOWR,Solusi Tunas Pratama,infrastructure
+PGAS,Perusahaan Gas Negara,energy
+AKRA,Akra Corporindo,financial
+BFIN,BFI Finance Indonesia,financial
+CPIN,Charoen Pokphand Indonesia,consumer
+JPFA,Japfa Comfeed Indonesia,consumer
+MIKA,Mitra Keluarga Karyasehat,healthcare
+SIDO,Sido Muncul,healthcare
+ESSA,Surya Esa Perkasa,energy
+HRUM,Harum Energy,energy
+ITMG,Indo Tambangraya Megah,energy
+ADRO,Adaro Energy,energy
+ANTM,Aneka Tambang,basic_materials
+EXCL,XL Axiata,telecommunication
+ISAT,Indosat,telecommunication
+CTRA,Ciputra Development,property
+PWON,Pakuwon Jati,property
+BSDE,Bumi Serpong Damai,property
+SMRA,Summarecon Agung,property
+MAPA,Ritel Mitra Adiperkasa,consumer

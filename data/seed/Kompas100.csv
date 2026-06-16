@@ -1,0 +1,76 @@
+symbol,name,sector
+AALI,Astra Agro Lestari,consumer
+ACES,Ace Hardware Indonesia,consumer
+ADMR,Adaro Minerals Indonesia,basic_materials
+ADRO,Adaro Energy,energy
+AKRA,Akra Corporindo,financial
+AMMN,Amman Mineral Nusantara,basic_materials
+AMRT,Sumber Alfaria Trijaya,consumer
+ANTM,Aneka Tambang,basic_materials
+APIC,Aneka Gas Industri,basic_materials
+ASII,Astra International,consumer
+ASRI,Alam Sutera Realty,property
+BBCA,Bank Central Asia,banking
+BBNI,Bank Negara Indonesia,banking
+BBRI,Bank Rakyat Indonesia,banking
+BBTN,Bank Tabungan Negara,banking
+BFIN,BFI Finance Indonesia,financial
+BJBR,Bank Jawa Barat Banten,banking
+BMRI,Bank Mandiri,banking
+BNGA,Bank CIMB Niaga,banking
+BRPT,Barito Pacific,basic_materials
+BSDE,Bumi Serpong Damai,property
+BTON,Borneo Lumbung Energi,basic_materials
+BUDI,Budi Starch Sweetener,consumer
+BYAN,Bayan Resources,energy
+CPIN,Charoen Pokphand Indonesia,consumer
+CTRA,Ciputra Development,property
+EMTK,Elang Mahkota Teknologi,technology
+ERAA,Erajaya Swasembada,consumer
+ESSA,Surya Esa Perkasa,energy
+EXCL,XL Axiata,telecommunication
+GEMS,Golden Energy Mines,energy
+GGRM,Gudang Garam,consumer
+GOTO,GoTo Gojek Tokopedia,technology
+HMSP,HM Sampoerna,consumer
+HRUM,Harum Energy,energy
+ICBP,Indofood CBP Sukses Makmur,consumer
+INDF,Indofood Sukses Makmur,consumer
+INKP,Indah Kiat Pulp Paper,basic_materials
+INCO,Vale Indonesia,basic_materials
+INTP,Indo Cement Tunggal Prakarsa,basic_materials
+IPOL,Indofood? no — Indah Pratama,consumer
+ISAT,Indosat,telecommunication
+ITMG,Indo Tambangraya Megah,energy
+JPFA,Japfa Comfeed Indonesia,consumer
+JRPT,J Trust Royal,property
+KLBF,Kalbe Farma,healthcare
+LPKR,Lippo Cikarang,property
+LSIP,London Sumatra Indonesia,consumer
+MAPI,Mitra Adiperkasa,consumer
+MAPA,Mitra Adiperkasa,consumer
+MBAP,Bukit Asam,energy
+MDKA,Merdeka Copper Gold,basic_materials
+MEDC,Medco Energi Internasional,energy
+MIKA,Mitra Keluarga Karyasehat,healthcare
+MPPA,Matahari Department Store,consumer
+MTEL,Daya Telekomunikasi,telecommunication
+MYOR,Mayora Indah,consumer
+PGAS,Perusahaan Gas Negara,energy
+PNBN,Bank Pan Indonesia,banking
+PTBA,Bukit Asam,energy
+PWON,Pakuwon Jati,property
+RALS,Ramayana Lestari Sentosa,consumer
+RAJA,Rukun Raharja,energy
+SBMA,Suparma,basic_materials
+SIDO,Sido Muncul,healthcare
+SMGR,Semen Indonesia,basic_materials
+SMRA,Summarecon Agung,property
+SMSM,Selamat Sempurna,consumer
+TBLA,Tabalong Energy,energy
+TLKM,Telkom Indonesia,telecommunication
+TPIA,Chandra Asri Pacific,basic_materials
+TOWR,Solusi Tunas Pratama,infrastructure
+UNTR,United Tractors,industrial
+UNVR,Unilever Indonesia,consumer
+WMUU,Wismilak Mahakam,consumer
