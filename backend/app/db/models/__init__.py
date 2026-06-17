@@ -6,5 +6,6 @@ from app.db.models.feature_snapshot import FeatureSnapshot
 from app.db.models.instrument import IndexMembership, Instrument
 from app.db.models.ohlcv import OHLCV
 from app.db.models.ranking import Ranking
+from app.db.models.signal import Signal
 
-__all__ = ["OHLCV", "FeatureSnapshot", "IndexMembership", "Instrument", "Ranking"]
+__all__ = ["OHLCV", "FeatureSnapshot", "IndexMembership", "Instrument", "Ranking", "Signal"]

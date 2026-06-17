@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     consensus_threshold_no_trade: float = 75.0
     consensus_threshold_candidate: float = 85.0
 
+    # ── decision (PRD §15) ──
+    # PRD: all validations must pass. While volume/liquidity/breadth/sector engines
+    # are pending, strict mode blocks TRADE. Set false for dev/demo to treat pending as pass.
+    decision_require_all_validations: bool = True
+
     # ── scheduling ──
     scanner_interval_seconds: int = 60
     ranking_interval_seconds: int = 60

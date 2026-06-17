@@ -47,6 +47,11 @@ data/raw/*
 # ── Gitnexus knowledge graph (generated) ────────────────
 .gitnexus/
 
+# ── Trained ML model weights (large/binary, local-only) ─
+models/*.joblib
+models/*.json
+!models/README.md
+
 # ── Docker / runtime volumes ────────────────────────────
 pgdata/
 redisdata/
