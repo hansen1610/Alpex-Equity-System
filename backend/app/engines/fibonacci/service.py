@@ -58,6 +58,8 @@ class FibonacciEngine(StubEngine):
         ema_stack_bullish: bool | None = None,
         market_structure: str | None = None,
         ai_direction: str | None = None,
+        breadth_positive: bool | None = None,
+        sector_leading: bool | None = None,
     ) -> Result[FibSetup]:
         """Build a long Fibonacci setup from a bar series + feature context.
 
@@ -121,9 +123,20 @@ class FibonacciEngine(StubEngine):
         structure_bullish = market_structure == "HH_HL"
         struct_pts = 20.0 if structure_bullish else 0.0
 
-        # sector_strength + market_breadth: engines not wired yet -> neutral
-        sector_pts = 5.0
-        breadth_pts = 5.0
+        # sector_strength (PRD §12A: leading +15, neutral +5, weak 0)
+        if sector_leading is True:
+            sector_pts = 15.0
+        elif sector_leading is False:
+            sector_pts = 0.0
+        else:
+            sector_pts = 5.0  # neutral/unknown
+        # market_breadth (PRD §12A: positive +10, neutral +5, negative 0)
+        if breadth_positive is True:
+            breadth_pts = 10.0
+        elif breadth_positive is False:
+            breadth_pts = 0.0
+        else:
+            breadth_pts = 5.0
 
         ai_confirmed = ai_direction == "BUY"
         ai_pts = 10.0 if ai_confirmed else 0.0

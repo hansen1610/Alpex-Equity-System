@@ -15,12 +15,14 @@ from app.db.repositories import instrument_repo, signal_repo
 from app.engines.consensus.service import ConsensusEngine
 from app.engines.decision.service import DecisionEngine
 from app.engines.features.service import FeatureEngine
+from app.engines.portfolio.service import PortfolioEngine
 from app.engines.prediction.service import PredictionEngine
 from app.engines.risk.service import RiskEngine
 from app.providers.registry import get_provider
 from app.schemas.consensus import ModelVote
 from app.schemas.decision import DecisionBundle
 from app.schemas.marketdata import Interval
+from app.workers.context import build_validation_context
 
 _log = get_logger(__name__)
 
@@ -51,13 +53,15 @@ async def run_decision(symbol: str, *, period: str = "1y", persist: bool = True)
     if not consensus.ok:
         return consensus
 
-    risk = await risk_eng.can_trade(None)  # Phase 3: no live portfolio snapshot yet
+    ctx = await build_validation_context(symbol, bars_res.data)
+    risk = await risk_eng.can_trade(await PortfolioEngine().risk_snapshot())
     decision = await decision_eng.decide(
         symbol=symbol,
         features=fv.data,
         consensus=consensus.data,
         risk_unlocked=bool(risk.ok),
         data_tier=int(fv.data.data_tier),
+        ctx=ctx,
     )
 
     if persist:

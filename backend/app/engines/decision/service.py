@@ -1,10 +1,9 @@
 """Trade decision engine (PRD §15). ALL validations must pass before entry.
 
-Available in Phase 3: trend (features), AI (consensus), risk (risk engine), and
-data-tier governance. Volume / liquidity / market_breadth / sector are ``pending``
-until their engines land; by default (PRD "all checks must pass") any pending check
-blocks a TRADE. Set ``DECISION_REQUIRE_ALL_VALIDATIONS=false`` to treat pending as
-pass for dev/demo.
+Validations: trend (features), AI (consensus), risk (risk engine), data-tier
+governance, and — when a :class:`ValidationContext` is supplied — volume, liquidity,
+market breadth, and sector (all 7 of PRD §15). Without context those four are
+``pending``; in strict mode (default) any pending check blocks a TRADE.
 """
 
 from __future__ import annotations
@@ -12,6 +11,13 @@ from __future__ import annotations
 from app.core.config import get_settings
 from app.core.result import Result
 from app.engines._engine_base import EngineHealth, StubEngine
+from app.engines.decision.validators import (
+    ValidationContext,
+    validate_breadth,
+    validate_liquidity,
+    validate_sector,
+    validate_volume,
+)
 from app.providers.governance import max_decision_grade
 from app.schemas.consensus import ConsensusOutcome
 from app.schemas.decision import Decision
@@ -33,9 +39,11 @@ class DecisionEngine(StubEngine):
         consensus: ConsensusOutcome,
         risk_unlocked: bool,
         data_tier: int,
+        ctx: ValidationContext | None = None,
     ) -> Result[Decision]:
         settings = get_settings()
         strict = settings.decision_require_all_validations
+        min_notional = settings.liquidity_min_notional
         validations: dict[str, str] = {}
         reasons: list[str] = []
 
@@ -58,11 +66,16 @@ class DecisionEngine(StubEngine):
         if not risk_unlocked:
             reasons.append("risk lock (TRADING_LOCK)")
 
-        # ── pending checks (Phase 4+ engines) ──
-        for check in PENDING_CHECKS:
-            validations[check] = "pending"
-        if strict:
-            reasons.append("pending validations block TRADE (volume/liquidity/breadth/sector)")
+        # ── volume / liquidity / breadth / sector (real when ctx is provided) ──
+        validations["volume"] = validate_volume(ctx.bars if ctx else None)
+        validations["liquidity"] = validate_liquidity(ctx.bars if ctx else None, min_notional)
+        validations["market_breadth"] = validate_breadth(ctx.breadth_positive if ctx else None)
+        validations["sector"] = validate_sector(ctx.sector_leading if ctx else None)
+        for chk in PENDING_CHECKS:
+            if validations[chk] == "fail":
+                reasons.append(f"{chk} validation failed")
+            elif strict and validations[chk] == "pending":
+                reasons.append(f"{chk} pending (no context)")
 
         # ── governance: cap grade by data tier (Tier-3 -> WATCHLIST max) ──
         cap = max_decision_grade(_tier_enum(data_tier))
@@ -73,9 +86,7 @@ class DecisionEngine(StubEngine):
         # ── final action: TRADE only if every check passes and grade is CANDIDATE ──
         failed = [c for c, s in validations.items() if s == "fail"]
         pending = strict and any(validations[c] == "pending" for c in PENDING_CHECKS)
-        actionable = (
-            not failed and not pending and grade == "CANDIDATE"
-        )
+        actionable = not failed and not pending and grade == "CANDIDATE"
         action = "TRADE" if actionable else "NO_TRADE"
 
         return Result.success(

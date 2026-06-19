@@ -10,6 +10,7 @@ from app.engines.fibonacci.service import FibonacciEngine
 from app.providers.base import MarketDataProvider
 from app.schemas.fibonacci import FibSetup
 from app.schemas.marketdata import Interval
+from app.workers.context import build_validation_context
 
 router = APIRouter(prefix="/fibonacci", tags=["fibonacci"])
 
@@ -28,6 +29,7 @@ async def fib_setup(
             detail={"status": bars.status.value, "reason": bars.reason},
         )
     fv = await FeatureEngine().compute(bars.data)
+    ctx = await build_validation_context(symbol, bars.data)
     out = await FibonacciEngine().analyze(
         bars.data,
         adx=fv.data.adx if fv.ok else None,
@@ -36,6 +38,8 @@ async def fib_setup(
             and fv.data.ema20 > fv.data.ema50 > fv.data.ema200
         ),
         market_structure=fv.data.market_structure if fv.ok else None,
+        breadth_positive=ctx.breadth_positive,
+        sector_leading=ctx.sector_leading,
     )
     if not out.ok:
         raise HTTPException(

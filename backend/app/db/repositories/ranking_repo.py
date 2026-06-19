@@ -49,3 +49,23 @@ async def latest_rankings(session: AsyncSession, limit: int = 20) -> list[tuple[
 
 async def latest_cycle_ts(session: AsyncSession) -> datetime | None:
     return await session.scalar(select(Ranking.ts).order_by(Ranking.ts.desc()).limit(1))
+
+
+async def latest_with_sector(
+    session: AsyncSession, limit: int = 50
+) -> list[tuple[Ranking, str, str | None]]:
+    """Latest ranking cycle joined to instrument sector: (ranking, symbol, sector)."""
+    from app.db.models.instrument import Instrument
+
+    latest_ts = await session.scalar(select(Ranking.ts).order_by(Ranking.ts.desc()).limit(1))
+    if latest_ts is None:
+        return []
+    stmt = (
+        select(Ranking, Instrument.symbol, Instrument.sector)
+        .join(Instrument, Instrument.id == Ranking.instrument_id)
+        .where(Ranking.ts == latest_ts)
+        .order_by(Ranking.rank.asc())
+        .limit(limit)
+    )
+    result = await session.execute(stmt)
+    return [(row[0], row[1], row[2]) for row in result.all()]

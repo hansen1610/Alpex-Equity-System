@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # ── paper trading (Phase 4) ──
     paper_capital: float = 100_000_000.0  # IDR starting capital for paper trading
 
+    # ── decision validators (PRD §15) ──
+    liquidity_min_notional: float = 1_000_000_000.0  # IDR avg daily notional floor
+
     # ── risk envelope (PRD §16) ──
     risk_per_trade_pct: float = 0.5
     risk_daily_loss_pct: float = 2.0

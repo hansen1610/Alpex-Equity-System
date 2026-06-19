@@ -24,6 +24,7 @@ from app.engines.sizing.service import SizingEngine
 from app.providers.registry import get_provider
 from app.schemas.consensus import ModelVote
 from app.schemas.marketdata import Interval
+from app.workers.context import build_validation_context
 
 _log = get_logger(__name__)
 
@@ -67,6 +68,7 @@ async def run_execution(symbol: str, *, period: str = "1y") -> Result[dict]:
     if not consensus.ok:
         return consensus
 
+    ctx = await build_validation_context(symbol, bars.data)
     risk = await risk_eng.can_trade(await portfolio.risk_snapshot())
     decision = await decision_eng.decide(
         symbol=symbol,
@@ -74,6 +76,7 @@ async def run_execution(symbol: str, *, period: str = "1y") -> Result[dict]:
         consensus=consensus.data,
         risk_unlocked=bool(risk.ok),
         data_tier=int(fv.data.data_tier),
+        ctx=ctx,
     )
 
     result: dict = {
