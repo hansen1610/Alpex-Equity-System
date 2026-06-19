@@ -93,6 +93,42 @@ export interface Evaluation {
   meets_targets?: boolean;
 }
 
+export interface Position {
+  symbol: string;
+  qty: number;
+  avg_price: number;
+  last_price: number | null;
+  market_value: number | null;
+  unrealized_pnl: number | null;
+  stop_loss: number | null;
+  take_profit: number | null;
+}
+
+export interface Portfolio {
+  capital: number;
+  cash: number;
+  portfolio_value: number;
+  market_value: number;
+  cost_basis: number;
+  exposure_pct: number;
+  pnl: number;
+  pnl_pct: number;
+  open_positions: number;
+  positions: Position[];
+}
+
+export interface TradeRow {
+  ts: string;
+  symbol: string;
+  side: "BUY" | "SELL";
+  qty: number;
+  price: number;
+  notional: number;
+  realized_pnl: number;
+  reason: string;
+  source: string;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { cache: "no-store" });
   if (!res.ok) {
@@ -126,4 +162,7 @@ export const api = {
     post<Evaluation>("/evaluation", { trades }),
   scan: (index = "LQ45") => post<Ranking[]>(`/rankings/scan?index=${index}&period=1y`),
   train: (limit = 10) => post<unknown>(`/predict/train?index=LQ45&limit=${limit}&period=2y`),
+  portfolio: () => get<Portfolio>("/portfolio"),
+  trades: (limit = 50) => get<TradeRow[]>(`/trades?limit=${limit}`),
+  execute: (symbol: string) => post<unknown>(`/execute/${symbol}?period=1y`),
 };

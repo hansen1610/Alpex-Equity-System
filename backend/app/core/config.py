@@ -28,18 +28,21 @@ class Settings(BaseSettings):
     app_secret_key: str = "change-me-in-production"
 
     # ── database (TimescaleDB) ──
-    db_url: str = "postgresql+asyncpg://alpex:alpex@localhost:5432/alpex"
+    db_url: str = "postgresql+asyncpg://alpex:alpex@localhost:5435/alpex"
     db_pool_size: int = 10
     db_max_overflow: int = 20
     db_echo: bool = False
 
     # ── redis ──
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://localhost:6380/0"
 
     # ── market data ──
     data_provider: str = "yfinance"  # yfinance | broker | bei
-    yf_rate_limit_per_min: int = 40
+    yf_rate_limit_per_min: int = 120  # raised from 40 — 40 throttled a 10-symbol train
     yf_cache_dir: str = "./data/raw"
+
+    # ── paper trading (Phase 4) ──
+    paper_capital: float = 100_000_000.0  # IDR starting capital for paper trading
 
     # ── risk envelope (PRD §16) ──
     risk_per_trade_pct: float = 0.5

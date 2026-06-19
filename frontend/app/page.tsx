@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { api, type EngineHealth, type Evaluation, type Ranking } from "../lib/api";
+import { api, type EngineHealth, type Evaluation, type Portfolio, type Ranking, type TradeRow } from "../lib/api";
+import { fmtIDR } from "../lib/format";
 import { Badge, ErrorBanner, Spinner } from "../components/ui";
 
 const SAMPLE_TRADES = [
@@ -42,6 +43,8 @@ export default function DashboardPage() {
   const [engines, setEngines] = useState<Record<string, EngineHealth> | null>(null);
   const [rankings, setRankings] = useState<Ranking[] | null>(null);
   const [evaln, setEvaln] = useState<Evaluation | null>(null);
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [trades, setTrades] = useState<TradeRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -53,6 +56,8 @@ export default function DashboardPage() {
       setRankings(rk);
       setErr(null);
       api.evaluate(SAMPLE_TRADES).then(setEvaln).catch(() => {});
+      api.portfolio().then(setPortfolio).catch(() => {});
+      api.trades(20).then(setTrades).catch(() => {});
     } catch (exc) {
       setErr(String(exc instanceof Error ? exc.message : exc));
     }
@@ -288,24 +293,86 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Portfolio (Phase 4) */}
-        <div className="relative overflow-hidden rounded-xl border border-outline-variant/50 bg-surface-variant/30 p-4 backdrop-blur-md">
-          <div className="absolute -left-24 -top-24 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
-          <div className="relative z-10 mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
-              <span className="material-symbols-outlined text-sm text-primary">account_balance_wallet</span>
-              Portfolio
-            </h2>
-            <Badge className="border-outline-variant bg-surface font-mono text-slate-400">Phase 4</Badge>
-          </div>
-          <div className="relative z-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {["Portfolio Value", "Cash", "Open Positions", "Exposure"].map((l) => (
-              <div key={l} className="rounded-lg border border-outline-variant/40 bg-surface/40 p-3">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">{l}</div>
-                <div className="mt-1 font-mono text-lg font-bold text-slate-600">—</div>
-                <div className="font-mono text-[10px] text-slate-600">Phase 4</div>
+        {/* Portfolio (Phase 4 — live) */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="relative overflow-hidden rounded-xl border border-outline-variant/50 bg-surface-variant/30 p-4 backdrop-blur-md lg:col-span-2">
+            <div className="absolute -left-24 -top-24 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
+            <div className="relative z-10 mb-4 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
+                <span className="material-symbols-outlined text-sm text-primary">account_balance_wallet</span>
+                Portfolio
+              </h2>
+              <Badge className="border-outline-variant bg-surface font-mono text-slate-400">PAPER</Badge>
+            </div>
+            <div className="relative z-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <PStat label="Portfolio Value" value={portfolio ? fmtIDR(portfolio.portfolio_value) : "—"} />
+              <PStat label="Cash" value={portfolio ? fmtIDR(portfolio.cash) : "—"} />
+              <PStat label="Open Positions" value={portfolio ? String(portfolio.open_positions) : "—"} />
+              <PStat
+                label="Exposure"
+                value={portfolio ? `${portfolio.exposure_pct.toFixed(1)}%` : "—"}
+                tone={portfolio && portfolio.exposure_pct > 20 ? "rose" : "neutral"}
+              />
+              <PStat label="PnL" value={portfolio ? fmtIDR(portfolio.pnl) : "—"} tone={portfolio ? (portfolio.pnl >= 0 ? "emerald" : "rose") : "neutral"} />
+              <PStat label="PnL %" value={portfolio ? `${portfolio.pnl_pct.toFixed(2)}%` : "—"} tone={portfolio ? (portfolio.pnl_pct >= 0 ? "emerald" : "rose") : "neutral"} />
+              <PStat label="Market Value" value={portfolio ? fmtIDR(portfolio.market_value) : "—"} />
+              <PStat label="Cost Basis" value={portfolio ? fmtIDR(portfolio.cost_basis) : "—"} />
+            </div>
+            {portfolio && portfolio.positions.length > 0 && (
+              <div className="relative z-10 mt-4 overflow-x-auto">
+                <table className="w-full border-collapse text-left font-mono text-xs">
+                  <thead>
+                    <tr className="text-[10px] uppercase text-on-surface-variant">
+                      <th className="px-2 py-1 font-normal">Symbol</th>
+                      <th className="px-2 py-1 font-normal">Qty</th>
+                      <th className="px-2 py-1 font-normal">Avg</th>
+                      <th className="px-2 py-1 font-normal">Last</th>
+                      <th className="px-2 py-1 font-normal">uPnL</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant/30">
+                    {portfolio.positions.map((p) => (
+                      <tr key={p.symbol}>
+                        <td className="px-2 py-1 text-sky-400">{p.symbol}</td>
+                        <td className="px-2 py-1 tabular-nums">{p.qty}</td>
+                        <td className="px-2 py-1 tabular-nums">{p.avg_price.toFixed(0)}</td>
+                        <td className="px-2 py-1 tabular-nums">{p.last_price != null ? p.last_price.toFixed(0) : "—"}</td>
+                        <td className={`px-2 py-1 tabular-nums ${p.unrealized_pnl == null ? "text-slate-500" : p.unrealized_pnl >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                          {p.unrealized_pnl != null ? fmtIDR(p.unrealized_pnl) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            ))}
+            )}
+          </div>
+
+          {/* Recent trades */}
+          <div className="overflow-hidden rounded-xl border border-outline-variant/50 bg-surface-variant/40 shadow-lg shadow-black/20 backdrop-blur-sm">
+            <div className="border-b border-outline-variant/50 bg-surface-variant/60 p-3">
+              <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
+                <span className="material-symbols-outlined text-sm text-primary">receipt_long</span>
+                Trade History
+              </h2>
+            </div>
+            <div className="max-h-[320px] overflow-y-auto p-2 font-mono text-xs">
+              {!trades || trades.length === 0 ? (
+                <p className="p-3 text-slate-500">No paper trades yet. Analyze a stock then execute.</p>
+              ) : (
+                trades.map((t, i) => (
+                  <div key={i} className="flex items-center justify-between gap-2 rounded px-2 py-1.5 hover:bg-surface/50">
+                    <span className={`rounded border px-1.5 py-0.5 text-[9px] font-bold ${t.side === "BUY" ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" : "border-rose-500/20 bg-rose-500/10 text-rose-400"}`}>{t.side}</span>
+                    <Link href={`/stock/${t.symbol}`} className="text-sky-400 hover:underline">{t.symbol}</Link>
+                    <span className="tabular-nums text-slate-300">{t.qty}</span>
+                    <span className="tabular-nums text-slate-500">@{t.price.toFixed(0)}</span>
+                    <span className={`tabular-nums ${t.realized_pnl >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                      {t.realized_pnl !== 0 ? fmtIDR(t.realized_pnl) : "—"}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -330,6 +397,16 @@ function Metric({ label, value, tone }: { label: string; value: string; tone: "e
     <div className="flex flex-col">
       <span className="font-mono text-[10px] uppercase text-on-surface-variant">{label}</span>
       <span className={`font-mono text-lg font-bold tabular-nums ${cls}`}>{value}</span>
+    </div>
+  );
+}
+
+function PStat({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "emerald" | "rose" | "neutral" }) {
+  const cls = { emerald: "text-emerald-400", rose: "text-rose-400", neutral: "text-on-surface" }[tone];
+  return (
+    <div className="rounded-lg border border-outline-variant/40 bg-surface/40 p-3">
+      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">{label}</div>
+      <div className={`mt-1 font-mono text-base font-bold tabular-nums ${cls}`}>{value}</div>
     </div>
   );
 }

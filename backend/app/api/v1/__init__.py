@@ -4,7 +4,18 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from app.api.v1 import decision, evaluation, features, marketdata, prediction, rankings, system
+from app.api.v1 import (
+    decision,
+    evaluation,
+    execute,
+    features,
+    marketdata,
+    portfolio,
+    prediction,
+    rankings,
+    system,
+    trades,
+)
 
 api_router = APIRouter()
 api_router.include_router(system.router)
@@ -14,3 +25,6 @@ api_router.include_router(rankings.router)
 api_router.include_router(evaluation.router)
 api_router.include_router(prediction.router)
 api_router.include_router(decision.router)
+api_router.include_router(portfolio.router)
+api_router.include_router(trades.router)
+api_router.include_router(execute.router)
