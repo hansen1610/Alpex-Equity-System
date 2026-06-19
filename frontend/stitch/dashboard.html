@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Alpex Equity - Trading Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        surface: '#0f172a',
+                        'surface-variant': '#1e293b',
+                        'surface-container': '#334155',
+                        'on-surface': '#f8fafc',
+                        'on-surface-variant': '#cbd5e1',
+                        primary: '#38bdf8',
+                        'primary-variant': '#0284c7',
+                        'on-primary': '#ffffff',
+                        'outline-variant': '#475569',
+                        emerald: { 400: '#34d399', 500: '#10b981' },
+                        rose: { 400: '#fb7185', 500: '#f43f5e' },
+                        amber: { 400: '#fbbf24', 500: '#f59e0b' },
+                        slate: { 400: '#94a3b8', 500: '#64748b' },
+                        sky: { 400: '#38bdf8', 500: '#0ea5e9' }
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.375rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px"
+                    },
+                    fontFamily: {
+                        headline: ["Inter", "sans-serif"],
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                        label: ["Public Sans", "sans-serif"],
+                        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* Custom scrollbar for terminal feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+        
+        .grid-bg {
+            background-image: 
+                linear-gradient(to right, rgba(71, 85, 105, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(71, 85, 105, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col grid-bg">
+<!-- TopNavBar -->
+<nav class="bg-surface dark:bg-surface text-primary dark:text-primary font-body text-label-md border-b border-outline-variant dark:border-outline-variant flex justify-between items-center px-6 w-full h-16 sticky top-0 z-50 shadow-sm shadow-black/20">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2" href="#">
+<img alt="Alpex Logo" class="w-8 h-8 rounded-md" data-alt="Alpex A Tile Logo Primary Color #38bdf8" src="data:image/png;base64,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"/>
+<span class="text-xl font-headline font-black text-on-surface dark:text-on-surface tracking-tight">Alpex Equity</span>
+</a>
+<div class="hidden md:flex bg-surface-variant border border-outline-variant rounded-md px-2 py-1 items-center gap-2 text-xs font-mono text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                IDX · PAPER
+            </div>
+<div class="hidden md:flex gap-4 ml-4">
+<a class="text-primary dark:text-primary border-b-2 border-primary pb-1 font-bold" href="#">Dashboard</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors" href="#">API</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 transform -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="bg-surface-variant border border-outline-variant rounded-md pl-9 pr-3 py-1.5 text-sm font-mono focus:ring-1 focus:ring-primary focus:border-primary text-on-surface placeholder-on-surface-variant/50 w-64 transition-all" placeholder="Search symbol e.g. BBCA" type="text"/>
+<div class="absolute right-2 top-1/2 transform -translate-y-1/2 flex gap-1">
+<kbd class="text-[10px] bg-surface border border-outline-variant rounded px-1 text-on-surface-variant font-mono">⌘</kbd>
+<kbd class="text-[10px] bg-surface border border-outline-variant rounded px-1 text-on-surface-variant font-mono">K</kbd>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-variant border border-outline-variant flex items-center justify-center text-on-surface hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-variant border border-outline-variant overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic minimalist avatar profile image for a high-end trading dashboard. The avatar features a stylized, abstract geometric human silhouette glowing with subtle neon blue and slate grey tones against a deep black background. Lighting is sharp and angular, creating a high-tech, cyber-financial aesthetic perfect for an institutional dark mode UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLJs2S3wMhuRAUnfK_qRJAUBnMllDd-sb9P9WfNQJYQ5P_Sz4Er5lOGOPenHOLYDCYK3yFZdkgMWCbuqSjVeymn-sKJ_enkK4F8l5HJjE5uqTSFMESGrtwpHdmwlaIMufwYWm17r8uuzQYagJs3xSXvJAstdlY2FSAc_dKlLFodrVSjLR74chGbuN1UtkN0pvVn0shBH3OXY0gPcfXFKfR8taYah75tLZC2V0kiGnglpmhZSA53AEQ-yduNbWigZpAmmJuCvNPv9M"/>
+</div>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-[1600px] mx-auto p-4 sm:p-6 flex flex-col gap-6">
+<!-- Row 2: Stats & Actions -->
+<div class="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
+<!-- Stat Card 1 -->
+<div class="bg-surface-variant/50 border border-outline-variant/50 rounded-lg p-3 flex flex-col gap-1 backdrop-blur-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-emerald-500/5 rounded-bl-full blur-xl group-hover:bg-emerald-500/10 transition-colors"></div>
+<span class="text-[10px] uppercase font-mono text-on-surface-variant tracking-wider">System Status</span>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
+<span class="text-sm font-bold font-mono text-emerald-400">READY = YES</span>
+</div>
+<span class="text-[10px] font-mono text-slate-400 mt-1">(db:ok · redis:ok)</span>
+</div>
+<!-- Stat Card 2 -->
+<div class="bg-surface-variant/50 border border-outline-variant/50 rounded-lg p-3 flex flex-col gap-1 backdrop-blur-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-amber-500/5 rounded-bl-full blur-xl group-hover:bg-amber-500/10 transition-colors"></div>
+<span class="text-[10px] uppercase font-mono text-on-surface-variant tracking-wider">Engine Health</span>
+<div class="flex items-baseline gap-1">
+<span class="text-lg font-bold font-mono text-amber-400 tabular-nums">7</span>
+<span class="text-sm font-mono text-slate-400">/14 OK</span>
+</div>
+<div class="w-full h-1 bg-surface-container rounded-full mt-1 overflow-hidden">
+<div class="h-full bg-amber-500 w-[50%]"></div>
+</div>
+</div>
+<!-- Stat Card 3 -->
+<div class="bg-surface-variant/50 border border-outline-variant/50 rounded-lg p-3 flex flex-col gap-1 backdrop-blur-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-sky-500/5 rounded-bl-full blur-xl group-hover:bg-sky-500/10 transition-colors"></div>
+<span class="text-[10px] uppercase font-mono text-on-surface-variant tracking-wider">Ranked Stocks</span>
+<div class="flex items-baseline gap-1">
+<span class="text-lg font-bold font-mono text-on-surface tabular-nums">6</span>
+</div>
+<span class="text-[10px] font-mono text-slate-400 mt-1">Top: <span class="text-sky-400">ADRO</span></span>
+</div>
+<!-- Stat Card 4 -->
+<div class="bg-surface-variant/50 border border-outline-variant/50 rounded-lg p-3 flex flex-col gap-1 backdrop-blur-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-16 h-16 bg-rose-500/5 rounded-bl-full blur-xl group-hover:bg-rose-500/10 transition-colors"></div>
+<span class="text-[10px] uppercase font-mono text-on-surface-variant tracking-wider">Top Score</span>
+<div class="flex items-baseline gap-1">
+<span class="text-lg font-bold font-mono text-rose-400 tabular-nums">54</span>
+</div>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[10px] text-rose-500">trending_down</span>
+<span class="text-[10px] font-mono text-rose-400 uppercase">Bearish</span>
+</div>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="px-4 py-2 border border-outline-variant bg-surface hover:bg-surface-variant text-on-surface rounded-md text-xs font-mono uppercase tracking-wider transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">radar</span>
+                    Run Scan (LQ45)
+                </button>
+<button class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-900 rounded-md text-xs font-bold font-mono uppercase tracking-wider transition-colors shadow-[0_0_15px_rgba(14,165,233,0.3)] flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">model_training</span>
+                    Train Models
+                </button>
+</div>
+</div>
+<!-- Main Grid (2/3 + 1/3) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Left Panel: Top Ranked Stocks -->
+<div class="lg:col-span-2 flex flex-col gap-4">
+<div class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl overflow-hidden backdrop-blur-sm flex flex-col h-full shadow-lg shadow-black/20">
+<div class="p-4 border-b border-outline-variant/50 flex justify-between items-center bg-surface-variant/60">
+<h2 class="text-sm font-bold font-mono uppercase tracking-widest text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">format_list_numbered</span>
+                            Top Ranked Stocks
+                        </h2>
+<button class="text-xs font-mono text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">download</span> CSV
+                        </button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="text-[10px] font-mono uppercase text-on-surface-variant border-b border-outline-variant/50 bg-surface/30">
+<th class="py-3 px-4 font-normal w-12 text-center">#</th>
+<th class="py-3 px-4 font-normal">Symbol</th>
+<th class="py-3 px-4 font-normal">Score</th>
+<th class="py-3 px-4 font-normal">Trend</th>
+<th class="py-3 px-4 font-normal">Components</th>
+</tr>
+</thead>
+<tbody class="font-mono text-sm divide-y divide-outline-variant/30">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-variant/50 transition-colors group">
+<td class="py-3 px-4 text-center text-slate-500">1</td>
+<td class="py-3 px-4 font-bold text-sky-400 cursor-pointer hover:underline">ADRO</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<span class="tabular-nums w-6">54</span>
+<div class="w-24 h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-rose-500 w-[54%]"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-500/10 border border-rose-500/20 text-rose-400">
+<span class="material-symbols-outlined text-[10px]">trending_down</span> Bearish
+                                        </span>
+</td>
+<td class="py-3 px-4 text-xs text-slate-400 flex gap-1">
+<span class="w-2 h-2 rounded-full bg-rose-500" title="Technical"></span>
+<span class="w-2 h-2 rounded-full bg-amber-500" title="Fundamental"></span>
+<span class="w-2 h-2 rounded-full bg-rose-500" title="Sentiment"></span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-variant/50 transition-colors group">
+<td class="py-3 px-4 text-center text-slate-500">2</td>
+<td class="py-3 px-4 font-bold text-sky-400 cursor-pointer hover:underline">BBCA</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<span class="tabular-nums w-6">48</span>
+<div class="w-24 h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-slate-400 w-[48%]"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-500/10 border border-slate-500/20 text-slate-400">
+<span class="material-symbols-outlined text-[10px]">horizontal_rule</span> Neutral
+                                        </span>
+</td>
+<td class="py-3 px-4 text-xs text-slate-400 flex gap-1">
+<span class="w-2 h-2 rounded-full bg-slate-400" title="Technical"></span>
+<span class="w-2 h-2 rounded-full bg-emerald-500" title="Fundamental"></span>
+<span class="w-2 h-2 rounded-full bg-slate-400" title="Sentiment"></span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-variant/50 transition-colors group">
+<td class="py-3 px-4 text-center text-slate-500">3</td>
+<td class="py-3 px-4 font-bold text-sky-400 cursor-pointer hover:underline">BBRI</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<span class="tabular-nums w-6">45</span>
+<div class="w-24 h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-emerald-500 w-[45%]"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+<span class="material-symbols-outlined text-[10px]">trending_up</span> Bullish
+                                        </span>
+</td>
+<td class="py-3 px-4 text-xs text-slate-400 flex gap-1">
+<span class="w-2 h-2 rounded-full bg-emerald-500" title="Technical"></span>
+<span class="w-2 h-2 rounded-full bg-amber-500" title="Fundamental"></span>
+<span class="w-2 h-2 rounded-full bg-emerald-500" title="Sentiment"></span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-3 border-t border-outline-variant/50 bg-surface/30 text-center mt-auto">
+<button class="text-xs font-mono text-primary hover:text-sky-300 transition-colors">View All Ranked Entities →</button>
+</div>
+</div>
+</div>
+<!-- Right Column -->
+<div class="flex flex-col gap-6">
+<!-- System Health -->
+<div class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl overflow-hidden backdrop-blur-sm shadow-lg shadow-black/20">
+<div class="p-3 border-b border-outline-variant/50 bg-surface-variant/60">
+<h2 class="text-sm font-bold font-mono uppercase tracking-widest text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-amber-500 text-sm">memory</span>
+                            System Health
+                        </h2>
+</div>
+<div class="p-3 grid grid-cols-2 gap-2 max-h-[300px] overflow-y-auto">
+<!-- Engines -->
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-on-surface-variant truncate pr-2" title="market_intelligence">market_intel</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ok</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-on-surface-variant truncate pr-2" title="scanner">scanner</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ok</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-on-surface-variant truncate pr-2" title="features">features</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ok</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-on-surface-variant truncate pr-2" title="ranking">ranking</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ok</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-on-surface-variant truncate pr-2" title="prediction">prediction</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ok</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-on-surface-variant truncate pr-2" title="consensus">consensus</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ok</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-on-surface-variant truncate pr-2" title="decision">decision</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ok</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-slate-500 truncate pr-2" title="risk">risk</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-400 border border-slate-500/20">stub</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-slate-500 truncate pr-2" title="sizing">sizing</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-400 border border-slate-500/20">stub</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-slate-500 truncate pr-2" title="execution">execution</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-400 border border-slate-500/20">stub</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-slate-500 truncate pr-2" title="fibonacci">fibonacci</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-400 border border-slate-500/20">stub</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-slate-500 truncate pr-2" title="nlp_news">nlp_news</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-400 border border-slate-500/20">stub</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-slate-500 truncate pr-2" title="portfolio">portfolio</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-400 border border-slate-500/20">stub</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded border border-outline-variant/30 bg-surface/50">
+<span class="text-[10px] font-mono text-slate-500 truncate pr-2" title="evaluation">evaluation</span>
+<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-500/10 text-slate-400 border border-slate-500/20">stub</span>
+</div>
+</div>
+</div>
+<!-- Trade Performance -->
+<div class="bg-surface-variant/40 border border-outline-variant/50 rounded-xl overflow-hidden backdrop-blur-sm shadow-lg shadow-black/20 flex-1 flex flex-col">
+<div class="p-3 border-b border-outline-variant/50 bg-surface-variant/60 flex justify-between items-center">
+<h2 class="text-sm font-bold font-mono uppercase tracking-widest text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">monitoring</span>
+                            Trade Performance
+                        </h2>
+<span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-surface border border-outline-variant font-mono text-slate-400">Backtest: YTD</span>
+</div>
+<div class="p-4 grid grid-cols-2 gap-y-4 gap-x-2">
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-on-surface-variant">Win Rate</span>
+<span class="text-lg font-bold font-mono text-emerald-400 tabular-nums">54.2%</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-on-surface-variant">Profit Factor</span>
+<span class="text-lg font-bold font-mono text-emerald-400 tabular-nums">1.42</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-on-surface-variant">Sharpe</span>
+<span class="text-base font-bold font-mono text-on-surface tabular-nums">1.15</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-on-surface-variant">Sortino</span>
+<span class="text-base font-bold font-mono text-on-surface tabular-nums">1.84</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-on-surface-variant">Max DD</span>
+<span class="text-base font-bold font-mono text-rose-400 tabular-nums">-12.4%</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-on-surface-variant">Trades</span>
+<span class="text-base font-bold font-mono text-on-surface tabular-nums">1,248</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Panel: Portfolio -->
+<div class="mt-auto bg-surface-variant/30 border border-outline-variant/50 rounded-xl p-4 backdrop-blur-md relative overflow-hidden">
+<!-- decorative background elements -->
+<div class="absolute -top-24 -left-24 w-48 h-48 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="flex justify-between items-center mb-4 relative z-10">
+<h2 class="text-sm font-bold font-mono uppercase tracking-widest text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">account_balance_wallet</span>
+                    Portfolio
+                </h2>
+<span class="text-[9px] font-bold uppercase px-2 py-1 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 tracking-widest font-mono">Phase 4</span>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-surface/50 border border-outline-variant/30">
+<span class="text-[9px] uppercase font-mono text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">payments</span> Value
+                    </span>
+<span class="text-lg md:text-xl font-bold font-mono text-on-surface tabular-nums tracking-tight">Rp 124,500,000</span>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-surface/50 border border-outline-variant/30">
+<span class="text-[9px] uppercase font-mono text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">savings</span> Cash
+                    </span>
+<span class="text-lg md:text-xl font-bold font-mono text-on-surface tabular-nums tracking-tight">Rp 45,200,000</span>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-surface/50 border border-outline-variant/30">
+<span class="text-[9px] uppercase font-mono text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">toc</span> Open Pos
+                    </span>
+<span class="text-lg md:text-xl font-bold font-mono text-on-surface tabular-nums tracking-tight">14</span>
+</div>
+<div class="flex flex-col gap-1 p-3 rounded-lg bg-surface/50 border border-outline-variant/30">
+<span class="text-[9px] uppercase font-mono text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">pie_chart</span> Exposure
+                    </span>
+<span class="text-lg md:text-xl font-bold font-mono text-sky-400 tabular-nums tracking-tight">63.7%</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-outline-variant dark:border-outline-variant w-full py-8 px-6 mt-auto">
+<div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+<div class="flex flex-col items-center md:items-start gap-2 text-center md:text-left">
+<div class="text-label-md font-bold text-on-surface font-headline">Alpex Equity</div>
+<p class="font-body text-label-sm text-on-surface-variant dark:text-on-surface-variant max-w-2xl">
+                    © 2024 Alpex Equity. All rights reserved. Regulatory disclosure: Trading involves significant risk.
+                </p>
+<p class="font-mono text-[10px] text-amber-500/80 uppercase tracking-widest border border-amber-500/20 bg-amber-500/5 px-2 py-0.5 rounded inline-block mt-2">
+                    Paper-trading only until the 60-day validation gate (PRD §26).
+                </p>
+</div>
+<div class="flex gap-4 font-body text-label-sm">
+<a class="text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200" href="#">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-200" href="#">Risk Disclosure</a>
+</div>
+</div>
+</footer>
+</body></html>

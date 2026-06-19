@@ -34,7 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6">{children}</main>
         <footer className="border-t border-[var(--border)] px-5 py-4 text-center text-xs text-slate-500">
           Alpex Equity System · Paper-trading only until the 60-day validation gate (PRD §26).
         </footer>
