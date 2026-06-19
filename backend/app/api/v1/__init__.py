@@ -9,6 +9,7 @@ from app.api.v1 import (
     evaluation,
     execute,
     features,
+    fibonacci,
     marketdata,
     portfolio,
     prediction,
@@ -28,3 +29,4 @@ api_router.include_router(decision.router)
 api_router.include_router(portfolio.router)
 api_router.include_router(trades.router)
 api_router.include_router(execute.router)
+api_router.include_router(fibonacci.router)
