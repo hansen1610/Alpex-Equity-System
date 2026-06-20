@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, type DecisionBundle, type FeatureVector } from "../../../lib/api";
+import { api, type DecisionBundle, type FeatureVector, type FibSetup } from "../../../lib/api";
 import { dirColor, fmt, fmtIDR, fmtPct, gradeColor, validationColor } from "../../../lib/format";
 import { Badge, ErrorBanner, Panel, Spinner, Stat } from "../../../components/ui";
 
@@ -13,21 +13,24 @@ export default function StockPage() {
     symbol: string;
     decision: DecisionBundle | null;
     features: FeatureVector | null;
+    fib: FibSetup | null;
     err: string | null;
-  }>({ symbol: "", decision: null, features: null, err: null });
+  }>({ symbol: "", decision: null, features: null, fib: null, err: null });
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [d, f] = await Promise.all([
+      const [d, f, fb] = await Promise.all([
         api.decision(symbol).catch((e) => ({ error: e })),
         api.features(symbol).catch((e) => ({ error: e })),
+        api.fib(symbol).catch((e) => ({ error: e })),
       ]);
       if (!alive) return;
       setBundle({
         symbol,
         decision: d && "error" in d ? null : (d as DecisionBundle),
         features: f && "error" in f ? null : (f as FeatureVector),
+        fib: fb && "error" in fb ? null : (fb as FibSetup),
         err: d && "error" in d ? String((d as { error: unknown }).error) : null,
       });
     })();
@@ -39,6 +42,7 @@ export default function StockPage() {
   if (bundle.symbol !== symbol) return <Spinner label={`Analyzing ${symbol}…`} />;
   const decision = bundle.decision;
   const features = bundle.features;
+  const fib = bundle.fib;
   const err = bundle.err;
   const dec = decision?.decision;
 
@@ -169,6 +173,69 @@ export default function StockPage() {
           )}
         </Panel>
       </div>
+
+      {/* Fibonacci setup (PRD §12A) */}
+      <Panel
+        title="Fibonacci Setup"
+        sub="PRD §12A — retracement/extension + confidence (not a standalone signal)"
+        right={
+          fib ? (
+            <Badge
+              className={
+                fib.rating === "very_strong"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                  : fib.rating === "strong"
+                  ? "border-sky-500/40 bg-sky-500/10 text-sky-400"
+                  : fib.rating === "moderate"
+                  ? "border-amber-500/40 bg-amber-500/10 text-amber-400"
+                  : "border-rose-500/40 bg-rose-500/10 text-rose-400"
+              }
+            >
+              {fib.rating} · {fib.score.toFixed(0)}
+            </Badge>
+          ) : undefined
+        }
+      >
+        {fib ? (
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <KV k="Direction" v={<span className="text-emerald-400">{fib.direction}</span>} />
+              <KV k="In Buy Zone" v={fib.in_zone ? <span className="text-emerald-400">YES</span> : <span className="text-rose-400">NO</span>} />
+              <KV k="Swing High" v={fmtIDR(fib.swing_high)} />
+              <KV k="Swing Low" v={fmtIDR(fib.swing_low)} />
+              <KV k="Zone" v={fib.zone_ratio != null ? `${(fib.zone_ratio * 100).toFixed(1)}%` : "—"} />
+              <KV k="Zone Price" v={fmtIDR(fib.zone_price)} />
+              <KV k="Volume" v={fib.volume_state} />
+              <KV k="AI Confirmed" v={fib.ai_confirmed ? "YES" : "NO"} />
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <KV k="Entry" v={fmtIDR(fib.entry)} />
+              <KV k="Stop Loss" v={<span className="text-rose-400">{fmtIDR(fib.stop_loss)}</span>} />
+              <KV k="TP1 (127.2%)" v={<span className="text-emerald-400">{fmtIDR(fib.take_profit1)}</span>} />
+              <KV k="TP2 (161.8%)" v={<span className="text-emerald-400">{fmtIDR(fib.take_profit2)}</span>} />
+              <KV k="TP3 (261.8%)" v={<span className="text-emerald-400">{fmtIDR(fib.take_profit3)}</span>} />
+              <KV k="Risk : Reward" v={`1 : ${fmt(fib.risk_reward)}`} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <div className="text-[11px] uppercase tracking-wide text-slate-500">Confidence components</div>
+              {Object.entries(fib.components).map(([k, v]) => {
+                const max = { trend_alignment: 25, volume_confirmation: 25, market_structure: 20, sector_strength: 15, market_breadth: 10, ai_forecast: 10 }[k] ?? 10;
+                return (
+                  <div key={k} className="flex items-center gap-2">
+                    <span className="w-36 truncate text-xs text-slate-400">{k.replace(/_/g, " ")}</span>
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-700">
+                      <div className="h-full bg-sky-500" style={{ width: `${(v / max) * 100}%` }} />
+                    </div>
+                    <span className="w-8 text-right text-xs tabular-nums text-slate-300">{v.toFixed(0)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          err ? <Unavailable /> : <Spinner />
+        )}
+      </Panel>
     </div>
   );
 }

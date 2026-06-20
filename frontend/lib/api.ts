@@ -129,6 +129,30 @@ export interface TradeRow {
   source: string;
 }
 
+export interface FibSetup {
+  symbol: string;
+  direction: string;
+  trend: string;
+  structure: string;
+  swing_high: number;
+  swing_low: number;
+  zone_ratio: number | null;
+  zone_price: number | null;
+  in_zone: boolean;
+  entry: number;
+  stop_loss: number;
+  take_profit1: number;
+  take_profit2: number;
+  take_profit3: number;
+  risk_reward: number;
+  volume_state: string;
+  ai_confirmed: boolean;
+  components: Record<string, number>;
+  score: number;
+  rating: string;
+  partial: boolean;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { cache: "no-store" });
   if (!res.ok) {
@@ -165,4 +189,5 @@ export const api = {
   portfolio: () => get<Portfolio>("/portfolio"),
   trades: (limit = 50) => get<TradeRow[]>(`/trades?limit=${limit}`),
   execute: (symbol: string) => post<unknown>(`/execute/${symbol}?period=1y`),
+  fib: (symbol: string) => get<FibSetup>(`/fibonacci/${symbol}`),
 };
