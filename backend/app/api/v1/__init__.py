@@ -15,6 +15,7 @@ from app.api.v1 import (
     portfolio,
     prediction,
     rankings,
+    sentiment,
     system,
     trades,
 )
@@ -32,3 +33,4 @@ api_router.include_router(trades.router)
 api_router.include_router(execute.router)
 api_router.include_router(fibonacci.router)
 api_router.include_router(market.router)
+api_router.include_router(sentiment.router)
