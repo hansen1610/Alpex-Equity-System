@@ -22,9 +22,10 @@ async def lifespan(app: FastAPI):
     s = get_settings()
     _log.info("app.startup", env=s.app_env, mode=s.trading_mode, provider=s.data_provider)
 
-    # The ingest scheduler is meaningful only when the universe is seeded; it is
-    # resilient (per-symbol failures are logged, not fatal).
-    if not s.is_live:  # never auto-run anything live-blocking before the paper gate
+    # The ingest scheduler polls the whole universe every minute — in dev that
+    # saturates the (rate-limited) yfinance provider and makes the API sluggish.
+    # Default OFF; enable explicitly with SCHEDULER_ENABLED=true when wanted.
+    if s.scheduler_enabled and not s.is_live:
         try:
             await start_scheduler()
         except Exception as exc:

@@ -68,6 +68,7 @@ class Settings(BaseSettings):
     # ── scheduling ──
     scanner_interval_seconds: int = 60
     ranking_interval_seconds: int = 60
+    scheduler_enabled: bool = False  # ingest loop OFF by default (saturates yfinance in dev)
 
     # ── gitnexus ──
     gitnexus_autoindex: bool = False
