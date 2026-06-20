@@ -26,6 +26,15 @@ case "$cmd" in
   gn-status) npx -y gitnexus@latest status ;;
   gn-impact) npx -y gitnexus@latest impact "${2:-}" ;;
   gn-changes) npx -y gitnexus@latest detect-changes ;;
+  start-all)
+    docker compose up -d postgres redis
+    "$PY_BIN" -m uvicorn app.main:app --app-dir backend --port 8000 --reload \
+      > /tmp/alpex_backend.log 2>&1 &
+    echo "backend -> http://localhost:8000  (log: /tmp/alpex_backend.log)"
+    (cd frontend && npm run dev > /tmp/alpex_frontend.log 2>&1 &)
+    echo "frontend -> http://localhost:3000  (log: /tmp/alpex_frontend.log)"
+    echo "open http://localhost:3000 — keep this terminal open so servers stay alive"
+    ;;
   help|*)
     cat <<EOF
 Alpex dev commands (run from repo root):
@@ -38,6 +47,7 @@ Alpex dev commands (run from repo root):
   bash scripts/dev.sh test        # pytest [extra args]
   bash scripts/dev.sh lint        # ruff + mypy
   bash scripts/dev.sh analyze     # gitnexus analyze (prebuilt tree-sitter — no compiler needed)
+  bash scripts/dev.sh start-all   # DB + backend (:8000) + frontend (:3000) — keep terminal open
   bash scripts/dev.sh gn-status   # gitnexus index status
   bash scripts/dev.sh gn-impact S # gitnexus blast radius for symbol S
   bash scripts/dev.sh gn-changes  # gitnexus graph delta
