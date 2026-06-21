@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.db.models.app_setting import AppSetting
 from app.db.models.feature_snapshot import FeatureSnapshot
 from app.db.models.instrument import IndexMembership, Instrument
 from app.db.models.ohlcv import OHLCV
@@ -13,6 +14,7 @@ from app.db.models.trade import Trade
 
 __all__ = [
     "OHLCV",
+    "AppSetting",
     "FeatureSnapshot",
     "IndexMembership",
     "Instrument",

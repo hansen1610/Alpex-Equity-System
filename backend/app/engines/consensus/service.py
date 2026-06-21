@@ -10,8 +10,8 @@ from __future__ import annotations
 from collections import Counter
 from enum import Enum
 
-from app.core.config import get_settings
 from app.core.result import Result
+from app.core.runtime_settings import get_effective_settings
 from app.engines._engine_base import EngineHealth, StubEngine
 from app.schemas.consensus import ConsensusOutcome, ModelVote
 
@@ -30,7 +30,7 @@ class ConsensusConfig:
 
     @classmethod
     def from_settings(cls) -> ConsensusConfig:
-        s = get_settings()
+        s = get_effective_settings()
         return cls(
             min_models=s.consensus_min_models,
             no_trade_below=s.consensus_threshold_no_trade,

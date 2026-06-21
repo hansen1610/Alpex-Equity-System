@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.core.result import Result
+from app.core.runtime_settings import get_effective_settings
 from app.core.units import Money, Percent
 from app.engines.consensus.service import ConsensusEngine
 from app.engines.decision.service import DecisionEngine
@@ -97,7 +97,7 @@ async def run_execution(symbol: str, *, period: str = "1y") -> Result[dict]:
         return Result.success(result, symbol=symbol, executed=False)
 
     entry, stop, tp = levels
-    s = get_settings()
+    s = get_effective_settings()
     plan = await sizer.compute(
         capital=Money.of(s.paper_capital),
         entry=Money.of(entry),

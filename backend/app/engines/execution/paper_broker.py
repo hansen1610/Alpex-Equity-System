@@ -11,9 +11,9 @@ import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.core.config import get_settings
 from app.core.db import get_session_factory
 from app.core.logging import get_logger
+from app.core.runtime_settings import get_effective_settings
 from app.db.repositories import instrument_repo, portfolio_repo, position_repo, trade_repo
 from app.engines.execution.base import OrderRequest, OrderResult
 from app.providers.registry import get_provider
@@ -38,7 +38,7 @@ class PaperBroker:
 
         qty = Decimal(request.qty)
         notional = (qty * price).quantize(Decimal("0.0001"))
-        capital = Decimal(str(get_settings().paper_capital))
+        capital = Decimal(str(get_effective_settings().paper_capital))
         ts = datetime.now(UTC)
 
         factory = get_session_factory()

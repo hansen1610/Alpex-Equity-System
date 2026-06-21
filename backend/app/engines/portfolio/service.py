@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from app.core.config import get_settings
 from app.core.db import get_session_factory
 from app.core.result import Result
+from app.core.runtime_settings import get_effective_settings
 from app.db.repositories import portfolio_repo, position_repo
 from app.engines._engine_base import EngineHealth, StubEngine
 from app.engines.risk.limits import RiskLimits
@@ -24,7 +24,7 @@ class PortfolioEngine(StubEngine):
 
     async def snapshot(self) -> Result[dict]:
         """Live portfolio snapshot. Quote failures leave unrealized PnL as None."""
-        capital = Decimal(str(get_settings().paper_capital))
+        capital = Decimal(str(get_effective_settings().paper_capital))
         factory = get_session_factory()
         async with factory() as session:
             state = await portfolio_repo.get_or_init_state(session, capital)
@@ -89,7 +89,7 @@ class PortfolioEngine(StubEngine):
         Daily loss is approximated as current PnL% vs capital (paper Phase 4);
         a proper daily window lands with the evaluation engine.
         """
-        limits = RiskLimits.from_settings(get_settings())
+        limits = RiskLimits.from_settings(get_effective_settings())
         snap_res = await self.snapshot()
         if not snap_res.ok:
             return RiskSnapshot(

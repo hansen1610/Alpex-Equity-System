@@ -153,6 +153,16 @@ export interface FibSetup {
   partial: boolean;
 }
 
+export interface SettingField {
+  key: string;
+  label: string;
+  group: string;
+  type: "number" | "int" | "bool";
+  min: number | null;
+  max: number | null;
+  value: number | boolean;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { cache: "no-store" });
   if (!res.ok) {
@@ -176,6 +186,20 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+async function put<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API}${path}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const b = await res.json().catch(() => ({}));
+    throw new Error(b?.detail?.reason ?? b?.detail ?? `HTTP ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
+
 export const api = {
   healthReady: () => get<{ ready: boolean; checks: Record<string, string> }>("/health/ready"),
   engines: () => get<{ engines: Record<string, EngineHealth> }>("/engines"),
@@ -190,4 +214,6 @@ export const api = {
   trades: (limit = 50) => get<TradeRow[]>(`/trades?limit=${limit}`),
   execute: (symbol: string) => post<unknown>(`/execute/${symbol}?period=1y`),
   fib: (symbol: string) => get<FibSetup>(`/fibonacci/${symbol}`),
+  getSettings: () => get<{ fields: SettingField[] }>("/settings"),
+  saveSettings: (body: Record<string, unknown>) => put<{ fields: SettingField[] }>("/settings", body),
 };

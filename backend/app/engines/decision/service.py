@@ -8,8 +8,8 @@ market breadth, and sector (all 7 of PRD §15). Without context those four are
 
 from __future__ import annotations
 
-from app.core.config import get_settings
 from app.core.result import Result
+from app.core.runtime_settings import get_effective_settings
 from app.engines._engine_base import EngineHealth, StubEngine
 from app.engines.decision.validators import (
     ValidationContext,
@@ -41,7 +41,7 @@ class DecisionEngine(StubEngine):
         data_tier: int,
         ctx: ValidationContext | None = None,
     ) -> Result[Decision]:
-        settings = get_settings()
+        settings = get_effective_settings()
         strict = settings.decision_require_all_validations
         min_notional = settings.liquidity_min_notional
         validations: dict[str, str] = {}

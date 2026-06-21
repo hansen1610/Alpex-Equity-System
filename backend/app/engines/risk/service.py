@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
-from app.core.config import get_settings
 from app.core.result import Result
+from app.core.runtime_settings import get_effective_settings
 from app.core.units import Percent
 from app.engines._engine_base import EngineHealth, StubEngine
 from app.engines.risk.limits import LockStatus, RiskLimits
@@ -31,7 +31,7 @@ class RiskEngine(StubEngine):
     name = "risk"
 
     def __init__(self, limits: RiskLimits | None = None) -> None:
-        self.limits = limits or RiskLimits.from_settings(get_settings())
+        self.limits = limits or RiskLimits.from_settings(get_effective_settings())
 
     async def healthcheck(self) -> EngineHealth:
         return EngineHealth(status="ok", detail=f"limits loaded: {self.limits.as_dict()}")

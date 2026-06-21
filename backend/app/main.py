@@ -31,6 +31,18 @@ async def lifespan(app: FastAPI):
         except Exception as exc:
             _log.warning("app.scheduler_disabled", error=str(exc))
 
+    # Load runtime-customizable setting overrides from the DB into memory.
+    try:
+        from app.core.db import get_session_factory
+        from app.core.runtime_settings import load_overrides_from_db
+
+        factory = get_session_factory()
+        async with factory() as session:
+            await load_overrides_from_db(session)
+        _log.info("app.overrides_loaded")
+    except Exception as exc:
+        _log.warning("app.overrides_load_failed", error=str(exc))
+
     yield
 
     await stop_scheduler()

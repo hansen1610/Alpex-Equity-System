@@ -4,6 +4,18 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, type DecisionBundle, type FeatureVector, type FibSetup } from "../../../lib/api";
 import { dirColor, fmt, fmtIDR, fmtPct, gradeColor, validationColor } from "../../../lib/format";
+import {
+  actionLabel,
+  dirLabel,
+  fibComponentLabel,
+  gradeLabel,
+  humanizeReason,
+  ratingLabel,
+  structureLabel,
+  validationLabel,
+  validationStatusLabel,
+  volumeStateLabel,
+} from "../../../lib/labels";
 import { Badge, ErrorBanner, Panel, Spinner, Stat } from "../../../components/ui";
 
 export default function StockPage() {
@@ -66,13 +78,13 @@ export default function StockPage() {
       {err && <ErrorBanner message={`Decision: ${err}`} />}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="AI Decision" sub="PRD §15 — all validations must pass" className="lg:col-span-2">
+        <Panel title="AI Decision" sub="All validations must pass before entry" className="lg:col-span-2">
           {dec ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Stat label="Action" value={dec.action} valueClass={dec.action === "TRADE" ? "text-emerald-400" : "text-rose-400"} />
-                <Stat label="Direction" value={dec.direction} valueClass={dirColor[dec.direction]} />
-                <Stat label="Grade" value={dec.grade} valueClass="text-slate-100" />
+                <Stat label="Action" value={actionLabel[dec.action] ?? dec.action} valueClass={dec.action === "TRADE" ? "text-emerald-400" : "text-rose-400"} />
+                <Stat label="Direction" value={dirLabel[dec.direction] ?? dec.direction} valueClass={dirColor[dec.direction]} />
+                <Stat label="Grade" value={gradeLabel[dec.grade] ?? dec.grade} valueClass="text-slate-100" />
                 <Stat label="Confidence" value={fmtPct(dec.confidence)} valueClass="text-sky-300" />
               </div>
               <div>
@@ -80,7 +92,7 @@ export default function StockPage() {
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(dec.validations).map(([k, v]) => (
                     <Badge key={k} className={`border-[var(--border)] bg-[var(--panel-2)] ${validationColor[v] ?? "text-slate-400"}`}>
-                      {k}: {v}
+                      {validationLabel[k] ?? k}: {validationStatusLabel[v] ?? v}
                     </Badge>
                   ))}
                 </div>
@@ -90,7 +102,7 @@ export default function StockPage() {
                   <div className="mb-1 text-xs uppercase text-slate-500">Reasons</div>
                   <ul className="list-disc space-y-0.5 pl-5 text-sm text-slate-300">
                     {dec.reasons.map((r) => (
-                      <li key={r}>{r}</li>
+                      <li key={r}>{humanizeReason(r)}</li>
                     ))}
                   </ul>
                 </div>
@@ -110,8 +122,8 @@ export default function StockPage() {
           {decision?.consensus ? (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <KV k="Grade" v={<Badge className={gradeColor[decision.consensus.grade]}>{decision.consensus.grade}</Badge>} />
-                <KV k="Direction" v={<span className={dirColor[decision.consensus.direction]}>{decision.consensus.direction}</span>} />
+                <KV k="Grade" v={<Badge className={gradeColor[decision.consensus.grade]}>{gradeLabel[decision.consensus.grade] ?? decision.consensus.grade}</Badge>} />
+                <KV k="Direction" v={<span className={dirColor[decision.consensus.direction]}>{dirLabel[decision.consensus.direction] ?? decision.consensus.direction}</span>} />
                 <KV k="Confidence" v={fmtPct(decision.consensus.confidence)} />
                 <KV k="Agree" v={`${decision.consensus.agree}/${decision.consensus.n_votes}`} />
               </div>
@@ -140,7 +152,7 @@ export default function StockPage() {
                   {decision.predictions.map((p) => (
                     <tr key={p.model} className="border-t border-[var(--border)]">
                       <td className="py-2 pr-3 font-medium text-slate-200">{p.model}</td>
-                      <td className={`py-2 pr-3 ${dirColor[p.direction]}`}>{p.direction}</td>
+                      <td className={`py-2 pr-3 ${dirColor[p.direction]}`}>{dirLabel[p.direction] ?? p.direction}</td>
                       <td className="py-2 pr-3 tabular-nums">{fmtPct(p.confidence)}</td>
                       <td className="py-2 pr-3 tabular-nums text-emerald-400">{fmt(p.expected_return * 100, 2)}%</td>
                       <td className="py-2 pr-3 tabular-nums text-rose-400">{fmt(p.expected_risk * 100, 2)}%</td>
@@ -157,7 +169,7 @@ export default function StockPage() {
         <Panel title="Market Regime" sub="PRD §11 features">
           {features ? (
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <KV k="Structure" v={features.market_structure ?? "—"} />
+              <KV k="Structure" v={structureLabel[features.market_structure ?? ""] ?? features.market_structure ?? "—"} />
               <KV k="Trend" v={<span className={features.bullish ? "text-emerald-400" : features.bearish ? "text-rose-400" : "text-slate-400"}>{features.bullish ? "Bullish" : features.bearish ? "Bearish" : "Neutral"}</span>} />
               <KV k="RSI" v={fmt(features.rsi)} />
               <KV k="ADX" v={fmt(features.adx)} />
@@ -191,7 +203,7 @@ export default function StockPage() {
                   : "border-rose-500/40 bg-rose-500/10 text-rose-400"
               }
             >
-              {fib.rating} · {fib.score.toFixed(0)}
+              {ratingLabel[fib.rating] ?? fib.rating} · {fib.score.toFixed(0)}
             </Badge>
           ) : undefined
         }
@@ -199,14 +211,14 @@ export default function StockPage() {
         {fib ? (
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <KV k="Direction" v={<span className="text-emerald-400">{fib.direction}</span>} />
-              <KV k="In Buy Zone" v={fib.in_zone ? <span className="text-emerald-400">YES</span> : <span className="text-rose-400">NO</span>} />
+              <KV k="Direction" v={<span className="text-emerald-400">{fib.direction === "LONG" ? "Long" : fib.direction}</span>} />
+              <KV k="In Buy Zone" v={fib.in_zone ? <span className="text-emerald-400">Yes</span> : <span className="text-rose-400">No</span>} />
               <KV k="Swing High" v={fmtIDR(fib.swing_high)} />
               <KV k="Swing Low" v={fmtIDR(fib.swing_low)} />
               <KV k="Zone" v={fib.zone_ratio != null ? `${(fib.zone_ratio * 100).toFixed(1)}%` : "—"} />
               <KV k="Zone Price" v={fmtIDR(fib.zone_price)} />
-              <KV k="Volume" v={fib.volume_state} />
-              <KV k="AI Confirmed" v={fib.ai_confirmed ? "YES" : "NO"} />
+              <KV k="Volume" v={volumeStateLabel[fib.volume_state] ?? fib.volume_state} />
+              <KV k="AI Confirmed" v={fib.ai_confirmed ? "Yes" : "No"} />
             </div>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <KV k="Entry" v={fmtIDR(fib.entry)} />
@@ -222,7 +234,7 @@ export default function StockPage() {
                 const max = { trend_alignment: 25, volume_confirmation: 25, market_structure: 20, sector_strength: 15, market_breadth: 10, ai_forecast: 10 }[k] ?? 10;
                 return (
                   <div key={k} className="flex items-center gap-2">
-                    <span className="w-36 truncate text-xs text-slate-400">{k.replace(/_/g, " ")}</span>
+                    <span className="w-36 truncate text-xs text-slate-400">{fibComponentLabel[k] ?? k.replace(/_/g, " ")}</span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-700">
                       <div className="h-full bg-sky-500" style={{ width: `${(v / max) * 100}%` }} />
                     </div>

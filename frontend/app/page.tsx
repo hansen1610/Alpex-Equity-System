@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, type EngineHealth, type Evaluation, type Portfolio, type Ranking, type TradeRow } from "../lib/api";
 import { fmtIDR } from "../lib/format";
+import { engineLabel, engineStatusLabel } from "../lib/labels";
 import { Badge, ErrorBanner, Spinner } from "../components/ui";
 
 const SAMPLE_TRADES = [
@@ -254,14 +255,14 @@ export default function DashboardPage() {
                   engineList.map(([name, h]) => (
                     <div key={name} className="flex items-center justify-between rounded border border-outline-variant/30 bg-surface/50 p-1.5">
                       <span className={`truncate pr-2 font-mono text-[10px] ${h.status === "ok" ? "text-on-surface-variant" : "text-slate-500"}`} title={name}>
-                        {name}
+                        {engineLabel[name] ?? name}
                       </span>
                       <span className={`rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
                         h.status === "ok"
                           ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
                           : "border-slate-500/20 bg-slate-500/10 text-slate-400"
                       }`}>
-                        {h.status}
+                        {engineStatusLabel(h.status)}
                       </span>
                     </div>
                   ))
