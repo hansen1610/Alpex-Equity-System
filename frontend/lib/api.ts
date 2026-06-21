@@ -163,6 +163,33 @@ export interface SettingField {
   value: number | boolean;
 }
 
+export interface MarketAssessment {
+  breadth: {
+    advancers: number;
+    decliners: number;
+    neutral: number;
+    ad_ratio: number;
+    bullish_pct: number;
+  };
+  index_trend: string;
+  sector_rotation: { sector: string; n: number; bullish: number; avg_score: number }[];
+  foreign_flow: null;
+  broker_activity: null;
+  institutional: null;
+  partial: boolean;
+  universe?: number;
+}
+
+export interface SentimentResult {
+  bullish: number;
+  bearish: number;
+  neutral: number;
+  confidence: number;
+  n_items: number;
+  status?: string;
+  reason?: string;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${API}${path}`, { cache: "no-store" });
   if (!res.ok) {
@@ -216,4 +243,6 @@ export const api = {
   fib: (symbol: string) => get<FibSetup>(`/fibonacci/${symbol}`),
   getSettings: () => get<{ fields: SettingField[] }>("/settings"),
   saveSettings: (body: Record<string, unknown>) => put<{ fields: SettingField[] }>("/settings", body),
+  market: () => get<MarketAssessment>("/market"),
+  sentiment: (texts: string[]) => post<SentimentResult>("/sentiment", { texts }),
 };

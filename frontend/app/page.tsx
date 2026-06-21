@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { api, type EngineHealth, type Evaluation, type Portfolio, type Ranking, type TradeRow } from "../lib/api";
+import { api, type EngineHealth, type Evaluation, type MarketAssessment, type Portfolio, type Ranking, type SentimentResult, type TradeRow } from "../lib/api";
 import { fmtIDR } from "../lib/format";
-import { engineLabel, engineStatusLabel } from "../lib/labels";
+import { engineLabel, engineStatusLabel, trendLabel } from "../lib/labels";
 import { Badge, ErrorBanner, Spinner } from "../components/ui";
 
 const SAMPLE_TRADES = [
@@ -46,6 +46,10 @@ export default function DashboardPage() {
   const [evaln, setEvaln] = useState<Evaluation | null>(null);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [trades, setTrades] = useState<TradeRow[] | null>(null);
+  const [market, setMarket] = useState<MarketAssessment | null>(null);
+  const [sentInput, setSentInput] = useState("");
+  const [sentResult, setSentResult] = useState<SentimentResult | null>(null);
+  const [sentBusy, setSentBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -59,6 +63,7 @@ export default function DashboardPage() {
       api.evaluate(SAMPLE_TRADES).then(setEvaln).catch(() => {});
       api.portfolio().then(setPortfolio).catch(() => {});
       api.trades(20).then(setTrades).catch(() => {});
+      api.market().then(setMarket).catch(() => {});
     } catch (exc) {
       setErr(String(exc instanceof Error ? exc.message : exc));
     }
@@ -372,6 +377,117 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Market Intelligence + Sentiment */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-xl border border-outline-variant/50 bg-surface-variant/40 shadow-lg shadow-black/20 backdrop-blur-sm">
+            <div className="border-b border-outline-variant/50 bg-surface-variant/60 p-3">
+              <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
+                <span className="material-symbols-outlined text-sm text-primary">analytics</span>
+                Market Intelligence
+              </h2>
+            </div>
+            {!market ? (
+              <Spinner label="Run a scan for market data…" />
+            ) : (
+              <div className="p-4 space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs uppercase text-slate-500">Index Trend</span>
+                  <span className={`rounded border px-2 py-0.5 text-xs font-bold ${
+                    market.index_trend === "bullish" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                    : market.index_trend === "bearish" ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                    : "border-slate-500/30 bg-slate-500/10 text-slate-400"}`}>
+                    {trendLabel[market.index_trend] ?? market.index_trend}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-sm">
+                  <div className="rounded bg-surface/50 p-2">
+                    <div className="text-[10px] uppercase text-slate-500">Advancers</div>
+                    <div className="font-mono text-lg font-bold text-emerald-400 tabular-nums">{market.breadth.advancers}</div>
+                  </div>
+                  <div className="rounded bg-surface/50 p-2">
+                    <div className="text-[10px] uppercase text-slate-500">Decliners</div>
+                    <div className="font-mono text-lg font-bold text-rose-400 tabular-nums">{market.breadth.decliners}</div>
+                  </div>
+                  <div className="rounded bg-surface/50 p-2">
+                    <div className="text-[10px] uppercase text-slate-500">Bullish %</div>
+                    <div className="font-mono text-lg font-bold text-sky-400 tabular-nums">{market.breadth.bullish_pct.toFixed(0)}%</div>
+                  </div>
+                </div>
+                {market.sector_rotation.length > 0 && (
+                  <div>
+                    <div className="mb-1 text-[10px] uppercase text-slate-500">Sector Rotation (top 5)</div>
+                    <div className="space-y-1">
+                      {market.sector_rotation.slice(0, 5).map((s) => (
+                        <div key={s.sector} className="flex items-center gap-2">
+                          <span className="w-28 truncate text-xs capitalize text-slate-300">{s.sector}</span>
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-700">
+                            <div className="h-full bg-sky-500" style={{ width: `${s.avg_score}%` }} />
+                          </div>
+                          <span className="w-8 text-right text-xs tabular-nums text-slate-400">{s.avg_score.toFixed(0)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* News Sentiment */}
+          <div className="overflow-hidden rounded-xl border border-outline-variant/50 bg-surface-variant/40 shadow-lg shadow-black/20 backdrop-blur-sm">
+            <div className="border-b border-outline-variant/50 bg-surface-variant/60 p-3">
+              <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
+                <span className="material-symbols-outlined text-sm text-primary">newspaper</span>
+                News Sentiment
+              </h2>
+            </div>
+            <div className="p-4 space-y-3">
+              <textarea
+                value={sentInput}
+                onChange={(e) => setSentInput(e.target.value)}
+                placeholder="Paste news headlines (one per line), e.g.&#10;BBCA laba naik rekor&#10;Emiten anjlok, rugi besar"
+                rows={4}
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--panel-2)] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-sky-500"
+              />
+              <button
+                disabled={sentBusy || !sentInput.trim()}
+                onClick={async () => {
+                  setSentBusy(true);
+                  try {
+                    const texts = sentInput.trim().split("\n").filter(Boolean);
+                    const res = await api.sentiment(texts);
+                    setSentResult(res);
+                  } catch (e) { setSentResult({ bullish: 0, bearish: 0, neutral: 100, confidence: 0, n_items: 0, status: "error", reason: String(e) }); }
+                  finally { setSentBusy(false); }
+                }}
+                className="rounded-md border border-outline-variant bg-surface px-4 py-2 font-mono text-xs uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-variant disabled:opacity-50"
+              >
+                {sentBusy ? "Analyzing…" : "Analyze Sentiment"}
+              </button>
+              {sentResult && (
+                <div className="grid grid-cols-4 gap-2 text-sm">
+                  <div className="rounded bg-surface/50 p-2">
+                    <div className="text-[10px] uppercase text-slate-500">Bullish</div>
+                    <div className="font-mono text-lg font-bold text-emerald-400 tabular-nums">{sentResult.bullish.toFixed(0)}%</div>
+                  </div>
+                  <div className="rounded bg-surface/50 p-2">
+                    <div className="text-[10px] uppercase text-slate-500">Bearish</div>
+                    <div className="font-mono text-lg font-bold text-rose-400 tabular-nums">{sentResult.bearish.toFixed(0)}%</div>
+                  </div>
+                  <div className="rounded bg-surface/50 p-2">
+                    <div className="text-[10px] uppercase text-slate-500">Neutral</div>
+                    <div className="font-mono text-lg font-bold text-slate-400 tabular-nums">{sentResult.neutral.toFixed(0)}%</div>
+                  </div>
+                  <div className="rounded bg-surface/50 p-2">
+                    <div className="text-[10px] uppercase text-slate-500">Confidence</div>
+                    <div className="font-mono text-lg font-bold text-sky-400 tabular-nums">{sentResult.confidence.toFixed(0)}%</div>
+                  </div>
+                </div>
               )}
             </div>
           </div>
