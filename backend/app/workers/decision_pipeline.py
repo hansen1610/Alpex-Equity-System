@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from app.core.db import get_session_factory
 from app.core.logging import get_logger
 from app.core.result import Result
+from app.core.runtime_settings import get_effective_settings
 from app.db.repositories import instrument_repo, signal_repo
 from app.engines.consensus.service import ConsensusEngine
 from app.engines.decision.service import DecisionEngine
@@ -84,11 +85,58 @@ async def run_decision(symbol: str, *, period: str = "1y", persist: bool = True)
             await signal_repo.upsert_signals(session, rows)
             await session.commit()
 
+    # ── composite signal (Trend wt% + AI wa% + Fibonacci wf%) ──
+    from app.engines.fibonacci.service import FibonacciEngine
+    from app.engines.signal.composite import (
+        ai_score,
+        compute_composite,
+        fib_score,
+        trend_score,
+    )
+    from app.schemas.decision import SignalComposite
+
+    fib_engine = FibonacciEngine()
+    fib_setup_res = await fib_engine.analyze(
+        bars_res.data,
+        adx=fv.data.adx,
+        ema_stack_bullish=(
+            fv.data.ema20 is not None and fv.data.ema50 is not None and fv.data.ema200 is not None
+            and fv.data.ema20 > fv.data.ema50 > fv.data.ema200
+        ),
+        market_structure=fv.data.market_structure,
+        ai_direction=consensus.data.direction,
+        breadth_positive=ctx.breadth_positive,
+        sector_leading=ctx.sector_leading,
+    )
+    fib_setup = fib_setup_res.data if fib_setup_res.ok else None
+
+    s = get_effective_settings()
+    t_score = trend_score(fv.data)
+    a_score = ai_score(consensus.data)
+    f_score = fib_score(fib_setup)
+    composite_val = compute_composite(
+        t_score, a_score, f_score,
+        wt=s.signal_weight_trend, wa=s.signal_weight_ai, wf=s.signal_weight_fib,
+    )
+    signal = SignalComposite(
+        trend_score=round(t_score, 2),
+        ai_score=round(a_score, 2),
+        fib_score=round(f_score, 2),
+        composite=composite_val,
+        weights={
+            "trend": s.signal_weight_trend,
+            "ai": s.signal_weight_ai,
+            "fib": s.signal_weight_fib,
+        },
+    )
+
     bundle = DecisionBundle(
         symbol=symbol,
         decision=decision.data,
         consensus=consensus.data,
         predictions=preds.data,
+        signal=signal,
+        fib=fib_setup,
     )
     _log.info(
         "decision.pipeline_done",

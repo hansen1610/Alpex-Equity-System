@@ -44,11 +44,21 @@ export interface Decision {
   partial: boolean;
 }
 
+export interface SignalComposite {
+  trend_score: number;
+  ai_score: number;
+  fib_score: number;
+  composite: number;
+  weights: Record<string, number>;
+}
+
 export interface DecisionBundle {
   symbol: string;
   decision: Decision;
   consensus: Consensus;
   predictions: Prediction[];
+  signal: SignalComposite | null;
+  fib: FibSetup | null;
 }
 
 export interface FeatureVector {

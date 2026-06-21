@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     # ── decision validators (PRD §15) ──
     liquidity_min_notional: float = 1_000_000_000.0  # IDR avg daily notional floor
 
+    # ── composite signal weights (user-defined: Trend 40 + AI 40 + Fib 20) ──
+    signal_weight_trend: float = 40.0
+    signal_weight_ai: float = 40.0
+    signal_weight_fib: float = 20.0
+
     # ── risk envelope (PRD §16) ──
     risk_per_trade_pct: float = 0.5
     risk_daily_loss_pct: float = 2.0

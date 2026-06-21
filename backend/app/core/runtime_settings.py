@@ -43,6 +43,9 @@ CUSTOMIZABLE: list[Field] = [
     Field("decision_require_all_validations", "Require All Validations", "Decision", "bool"),
     Field("paper_capital", "Paper Capital (IDR)", "Capital & Liquidity", "number", 1.0),
     Field("liquidity_min_notional", "Liquidity Floor (IDR)", "Capital & Liquidity", "number", 0.0),
+    Field("signal_weight_trend", "Trend Weight %", "Signal Weights", "number", 0.0, 100.0),
+    Field("signal_weight_ai", "AI Forecast Weight %", "Signal Weights", "number", 0.0, 100.0),
+    Field("signal_weight_fib", "Fibonacci Weight %", "Signal Weights", "number", 0.0, 100.0),
 ]
 
 _BY_KEY: dict[str, Field] = {f.key: f for f in CUSTOMIZABLE}

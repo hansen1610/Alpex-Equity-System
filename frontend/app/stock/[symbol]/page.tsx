@@ -134,6 +134,45 @@ export default function StockPage() {
         </Panel>
       </div>
 
+      {/* Composite Signal: Trend + AI + Fibonacci */}
+      {decision?.signal && (
+        <Panel
+          title="Composite Signal"
+          sub={`Trend ${decision.signal.weights.trend}% + AI ${decision.signal.weights.ai}% + Fibonacci ${decision.signal.weights.fib}%`}
+          right={
+            <span className={`font-mono text-2xl font-bold tabular-nums ${
+              decision.signal.composite >= 75 ? "text-emerald-400" : decision.signal.composite >= 50 ? "text-amber-400" : "text-rose-400"
+            }`}>
+              {decision.signal.composite.toFixed(0)}
+            </span>
+          }
+        >
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              { label: "Trend", score: decision.signal.trend_score, weight: decision.signal.weights.trend },
+              { label: "AI Forecast", score: decision.signal.ai_score, weight: decision.signal.weights.ai },
+              { label: "Fibonacci", score: decision.signal.fib_score, weight: decision.signal.weights.fib },
+            ].map((s) => (
+              <div key={s.label} className="rounded-lg border border-outline-variant/40 bg-surface/40 p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wide text-slate-500">{s.label}</span>
+                  <span className="font-mono text-xs text-slate-400">{s.weight}%</span>
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-700">
+                    <div
+                      className={`h-full ${s.score >= 75 ? "bg-emerald-500" : s.score >= 50 ? "bg-amber-500" : "bg-rose-500"}`}
+                      style={{ width: `${s.score}%` }}
+                    />
+                  </div>
+                  <span className="font-mono text-lg font-bold tabular-nums text-slate-100">{s.score.toFixed(0)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Model Predictions" sub="PRD §13 — per-model vote" className="lg:col-span-2">
           {decision?.predictions ? (
