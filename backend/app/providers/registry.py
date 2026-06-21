@@ -23,10 +23,14 @@ def build_provider(name: str | None = None) -> MarketDataProvider:
     name = (name or s.data_provider).lower()
     if name == "yfinance":
         return YFinanceProvider()
-    if name in {"broker", "bei"}:
+    if name == "broker":
+        from app.providers.broker_provider import BrokerProvider
+
+        return BrokerProvider()
+    if name == "bei":
         raise ConfigurationError(
-            f"provider '{name}' is not implemented yet (Phase 6/Phase 1 Tier-1); "
-            "implement MarketDataProvider and register it in providers.registry"
+            "BEI direct feed requires an authorized IDX partner (Tier 1); "
+            "use 'broker' with a Tier-2 broker API or 'yfinance' for development"
         )
     raise ConfigurationError(f"unknown data provider: {name}")
 

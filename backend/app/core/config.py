@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     yf_rate_limit_per_min: int = 120  # raised from 40 — 40 throttled a 10-symbol train
     yf_cache_dir: str = "./data/raw"
 
+    # ── broker API (Phase 6 — Tier-2 verified data + live execution) ──
+    broker_base_url: str = ""  # e.g. https://api.your-broker.co.id/v1
+    broker_api_key: str = ""
+    broker_api_secret: str = ""
+
     # ── paper trading (Phase 4) ──
     paper_capital: float = 100_000_000.0  # IDR starting capital for paper trading
 
