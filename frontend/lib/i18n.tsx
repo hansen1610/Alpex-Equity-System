@@ -120,6 +120,7 @@ const dict: Record<string, Record<Locale, string>> = {
   // Generic
   "generic.loading": { id: "Memuat…", en: "Loading…" },
   "generic.unavailable": { id: "Tidak tersedia — data terbatas atau throttled.", en: "Unavailable — provider throttled or no data." },
+  "generic.partial_decision": { id: "Keputusan parsial — beberapa validasi masih pending sampai fase berikutnya.", en: "Partial decision — some validations are pending until later phases." },
   "generic.analyzing": { id: "Menganalisis", en: "Analyzing" },
 };
 

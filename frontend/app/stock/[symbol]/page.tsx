@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, type DecisionBundle, type FeatureVector, type FibSetup } from "../../../lib/api";
+import { useLocale } from "../../../lib/i18n";
 import { dirColor, fmt, fmtIDR, fmtPct, gradeColor, validationColor } from "../../../lib/format";
 import {
   actionLabel,
@@ -21,6 +22,7 @@ import {
 import { Badge, ErrorBanner, Panel, Spinner, Stat } from "../../../components/ui";
 
 export default function StockPage() {
+  const { t } = useLocale();
   const params = useParams<{ symbol: string }>();
   const symbol = params.symbol;
   const [bundle, setBundle] = useState<{
@@ -53,7 +55,7 @@ export default function StockPage() {
     };
   }, [symbol]);
 
-  if (bundle.symbol !== symbol) return <Spinner label={`Analyzing ${symbol}…`} />;
+  if (bundle.symbol !== symbol) return <Spinner label={`${t("generic.analyzing")} ${symbol}…`} />;
   const decision = bundle.decision;
   const features = bundle.features;
   const fib = bundle.fib;
@@ -80,17 +82,17 @@ export default function StockPage() {
       {err && <ErrorBanner message={`Decision: ${err}`} />}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="AI Decision" sub="All validations must pass before entry" className="lg:col-span-2">
+        <Panel title={t("stock.decision")} sub={t("stock.decision_sub")} className="lg:col-span-2">
           {dec ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Stat label="Action" value={actionLabel[dec.action] ?? dec.action} valueClass={dec.action === "TRADE" ? "text-emerald-400" : "text-rose-400"} />
-                <Stat label="Direction" value={dirLabel[dec.direction] ?? dec.direction} valueClass={dirColor[dec.direction]} />
-                <Stat label="Grade" value={gradeLabel[dec.grade] ?? dec.grade} valueClass="text-slate-100" />
-                <Stat label="Confidence" value={fmtPct(dec.confidence)} valueClass="text-sky-300" />
+                <Stat label={t("lbl.action")} value={actionLabel[dec.action] ?? dec.action} valueClass={dec.action === "TRADE" ? "text-emerald-400" : "text-rose-400"} />
+                <Stat label={t("lbl.direction")} value={dirLabel[dec.direction] ?? dec.direction} valueClass={dirColor[dec.direction]} />
+                <Stat label={t("lbl.grade")} value={gradeLabel[dec.grade] ?? dec.grade} valueClass="text-slate-100" />
+                <Stat label={t("lbl.confidence")} value={fmtPct(dec.confidence)} valueClass="text-sky-300" />
               </div>
               <div>
-                <div className="mb-2 text-xs uppercase text-slate-500">Validations</div>
+                <div className="mb-2 text-xs uppercase text-slate-500">{t("lbl.validations")}</div>
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(dec.validations).map(([k, v]) => (
                     <Badge key={k} className={`border-[var(--border)] bg-[var(--panel-2)] ${validationColor[v] ?? "text-slate-400"}`}>
@@ -101,7 +103,7 @@ export default function StockPage() {
               </div>
               {dec.reasons.length > 0 && (
                 <div>
-                  <div className="mb-1 text-xs uppercase text-slate-500">Reasons</div>
+                  <div className="mb-1 text-xs uppercase text-slate-500">{t("lbl.reasons")}</div>
                   <ul className="list-disc space-y-0.5 pl-5 text-sm text-slate-300">
                     {dec.reasons.map((r) => (
                       <li key={r}>{humanizeReason(r)}</li>
@@ -111,7 +113,7 @@ export default function StockPage() {
               )}
               {dec.partial && (
                 <p className="text-xs text-slate-500">
-                  Partial decision — some validations are pending (volume/liquidity/breadth/sector) until later phases.
+                  {t("generic.partial_decision")}
                 </p>
               )}
             </div>
@@ -120,7 +122,7 @@ export default function StockPage() {
           )}
         </Panel>
 
-        <Panel title="Consensus" sub="PRD §14 — ≥3 models agree">
+        <Panel title={t("stock.consensus")} sub={t("stock.consensus_sub")}>
           {decision?.consensus ? (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2 text-sm">
@@ -176,7 +178,7 @@ export default function StockPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Model Predictions" sub="PRD §13 — per-model vote" className="lg:col-span-2">
+        <Panel title={t("stock.predictions")} sub={t("stock.predictions_sub")} className="lg:col-span-2">
           {decision?.predictions ? (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -207,7 +209,7 @@ export default function StockPage() {
           )}
         </Panel>
 
-        <Panel title="Market Regime" sub="PRD §11 features">
+        <Panel title={t("stock.regime")} sub="RSI · ADX · EMA · MACD · ATR">
           {features ? (
             <div className="grid grid-cols-2 gap-2 text-sm">
               <KV k="Structure" v={structureLabel[features.market_structure ?? ""] ?? features.market_structure ?? "—"} />
@@ -229,8 +231,8 @@ export default function StockPage() {
 
       {/* Fibonacci setup (PRD §12A) */}
       <Panel
-        title="Fibonacci Setup"
-        sub="PRD §12A — retracement/extension + confidence (not a standalone signal)"
+        title={t("stock.fibonacci")}
+        sub="38.2% - 61.8% retracement + 127.2% - 261.8% extension"
         right={
           fib ? (
             <Badge

@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { api, type SettingField } from "../../lib/api";
+import { useLocale } from "../../lib/i18n";
 import { ErrorBanner, Spinner } from "../../components/ui";
 
 export default function SettingsPage() {
+  const { t } = useLocale();
   const [fields, setFields] = useState<SettingField[] | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
@@ -53,22 +55,19 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Settings</h1>
-        <p className="text-sm text-slate-500">
-          Customize risk, consensus, decision, and capital parameters. Values apply instantly to new
-          decisions — no restart needed.
-        </p>
+        <h1 className="text-xl font-semibold">{t("settings.title")}</h1>
+        <p className="text-sm text-slate-500">{t("settings.desc")}</p>
       </div>
 
       {err && <ErrorBanner message={err} />}
       {saved && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-300">
-          Saved — new decisions will use these values.
+          {t("settings.saved")}
         </div>
       )}
 
       {!fields ? (
-        <Spinner label="Loading settings…" />
+        <Spinner label={t("settings.loading")} />
       ) : (
         <div className="space-y-6">
           {groups.map((group) => (
@@ -87,7 +86,7 @@ export default function SettingsPage() {
                             : "border-outline-variant bg-surface text-slate-400"
                         }`}
                       >
-                        {draft[f.key] === "true" ? "Enabled" : "Disabled"}
+                        {draft[f.key] === "true" ? t("settings.enabled") : t("settings.disabled")}
                       </button>
                     ) : (
                       <input
@@ -113,7 +112,7 @@ export default function SettingsPage() {
             onClick={save}
             className="rounded-md bg-sky-500 px-6 py-2 text-sm font-bold text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-colors hover:bg-sky-400 disabled:opacity-50"
           >
-            {busy ? "Saving…" : "Save Settings"}
+            {busy ? t("settings.saving") : t("settings.save")}
           </button>
         </div>
       )}
