@@ -9,7 +9,9 @@ import {
   dirLabel,
   fibComponentLabel,
   gradeLabel,
+  humanize,
   humanizeReason,
+  modelLabel,
   ratingLabel,
   structureLabel,
   validationLabel,
@@ -65,7 +67,7 @@ export default function StockPage() {
           <h1 className="text-xl font-semibold">{symbol}</h1>
           <p className="text-sm text-slate-500">
             Close {features ? fmtIDR(features.close) : "—"} ·{" "}
-            {features?.market_structure ?? "—"} · Tier {features?.data_tier ?? "—"} (yfinance = Tier 3, unverified)
+            {structureLabel[features?.market_structure ?? ""] ?? "—"} · Tier {features?.data_tier ?? "—"} (yfinance = Tier 3, unverified)
           </p>
         </div>
         {dec && (
@@ -92,7 +94,7 @@ export default function StockPage() {
                 <div className="flex flex-wrap gap-1.5">
                   {Object.entries(dec.validations).map(([k, v]) => (
                     <Badge key={k} className={`border-[var(--border)] bg-[var(--panel-2)] ${validationColor[v] ?? "text-slate-400"}`}>
-                      {validationLabel[k] ?? k}: {validationStatusLabel[v] ?? v}
+                      {validationLabel[k] ?? "—"}: {validationStatusLabel[v] ?? "—"}
                     </Badge>
                   ))}
                 </div>
@@ -190,7 +192,7 @@ export default function StockPage() {
                 <tbody>
                   {decision.predictions.map((p) => (
                     <tr key={p.model} className="border-t border-[var(--border)]">
-                      <td className="py-2 pr-3 font-medium text-slate-200">{p.model}</td>
+                      <td className="py-2 pr-3 font-medium text-slate-200">{modelLabel[p.model] ?? p.model}</td>
                       <td className={`py-2 pr-3 ${dirColor[p.direction]}`}>{dirLabel[p.direction] ?? p.direction}</td>
                       <td className="py-2 pr-3 tabular-nums">{fmtPct(p.confidence)}</td>
                       <td className="py-2 pr-3 tabular-nums text-emerald-400">{fmt(p.expected_return * 100, 2)}%</td>
@@ -256,7 +258,7 @@ export default function StockPage() {
               <KV k="Swing Low" v={fmtIDR(fib.swing_low)} />
               <KV k="Zone" v={fib.zone_ratio != null ? `${(fib.zone_ratio * 100).toFixed(1)}%` : "—"} />
               <KV k="Zone Price" v={fmtIDR(fib.zone_price)} />
-              <KV k="Volume" v={volumeStateLabel[fib.volume_state] ?? fib.volume_state} />
+              <KV k="Volume" v={volumeStateLabel[fib.volume_state] ?? "—"} />
               <KV k="AI Confirmed" v={fib.ai_confirmed ? "Yes" : "No"} />
             </div>
             <div className="grid grid-cols-2 gap-2 text-sm">
@@ -273,7 +275,7 @@ export default function StockPage() {
                 const max = { trend_alignment: 25, volume_confirmation: 25, market_structure: 20, sector_strength: 15, market_breadth: 10, ai_forecast: 10 }[k] ?? 10;
                 return (
                   <div key={k} className="flex items-center gap-2">
-                    <span className="w-36 truncate text-xs text-slate-400">{fibComponentLabel[k] ?? k.replace(/_/g, " ")}</span>
+                    <span className="w-36 truncate text-xs text-slate-400">{fibComponentLabel[k] ?? humanize(k)}</span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-700">
                       <div className="h-full bg-sky-500" style={{ width: `${(v / max) * 100}%` }} />
                     </div>

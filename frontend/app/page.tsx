@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type EngineHealth, type Evaluation, type MarketAssessment, type Portfolio, type Ranking, type SentimentResult, type TradeRow } from "../lib/api";
 import { fmtIDR } from "../lib/format";
 import { engineLabel, engineStatusLabel, trendLabel } from "../lib/labels";
+import { useLocale } from "../lib/i18n";
 import { Badge, ErrorBanner, Spinner } from "../components/ui";
 
 const SAMPLE_TRADES = [
@@ -40,6 +41,7 @@ function trendIcon(t: string): string {
 }
 
 export default function DashboardPage() {
+  const { t } = useLocale();
   const [ready, setReady] = useState<{ ready: boolean; checks: Record<string, string> } | null>(null);
   const [engines, setEngines] = useState<Record<string, EngineHealth> | null>(null);
   const [rankings, setRankings] = useState<Ranking[] | null>(null);
@@ -141,7 +143,7 @@ export default function DashboardPage() {
                       {trendIcon(top.trend_direction)}
                     </span>
                     <span className={`font-mono text-[10px] uppercase ${top.trend_direction === "bullish" ? "text-emerald-400" : top.trend_direction === "bearish" ? "text-rose-400" : "text-slate-400"}`}>
-                      {top.trend_direction}
+                      {trendLabel[top.trend_direction] ?? top.trend_direction}
                     </span>
                   </>
                 )}
@@ -156,7 +158,7 @@ export default function DashboardPage() {
               className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface px-4 py-2 font-mono text-xs uppercase tracking-wider text-on-surface transition-colors hover:bg-surface-variant disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-sm">radar</span>
-              {busy === "scan" ? "Scanning…" : "Run Scan (LQ45)"}
+              {busy === "scan" ? t("btn.scanning") : t("btn.scan")}
             </button>
             <button
               disabled={!!busy}
@@ -164,7 +166,7 @@ export default function DashboardPage() {
               className="flex items-center gap-2 rounded-md bg-sky-500 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-900 shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-colors hover:bg-sky-400 disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-sm">model_training</span>
-              {busy === "train" ? "Training…" : "Train Models"}
+              {busy === "train" ? t("btn.training") : t("btn.train")}
             </button>
           </div>
         </div>
@@ -177,7 +179,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between border-b border-outline-variant/50 bg-surface-variant/60 p-4">
                 <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
                   <span className="material-symbols-outlined text-sm text-primary">format_list_numbered</span>
-                  Top Ranked Stocks
+                  {t("panel.rankings")}
                 </h2>
                 <button onClick={loadAll} className="font-mono text-xs text-on-surface-variant transition-colors hover:text-primary">
                   refresh
@@ -227,7 +229,7 @@ export default function DashboardPage() {
                                 : "border-slate-500/20 bg-slate-500/10 text-slate-400"
                             }`}>
                               <span className="material-symbols-outlined text-[10px]">{trendIcon(r.trend_direction)}</span>
-                              {r.trend_direction}
+                              {trendLabel[r.trend_direction] ?? r.trend_direction}
                             </span>
                           </td>
                           <td className="flex gap-1 px-4 py-3">
@@ -250,7 +252,7 @@ export default function DashboardPage() {
               <div className="border-b border-outline-variant/50 bg-surface-variant/60 p-3">
                 <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
                   <span className="material-symbols-outlined text-sm text-amber-500">memory</span>
-                  System Health
+                  {t("panel.health")}
                 </h2>
               </div>
               <div className="grid max-h-[300px] grid-cols-2 gap-2 overflow-y-auto p-3">
@@ -259,7 +261,7 @@ export default function DashboardPage() {
                 ) : (
                   engineList.map(([name, h]) => (
                     <div key={name} className="flex items-center justify-between rounded border border-outline-variant/30 bg-surface/50 p-1.5">
-                      <span className={`truncate pr-2 font-mono text-[10px] ${h.status === "ok" ? "text-on-surface-variant" : "text-slate-500"}`} title={name}>
+                      <span className={`truncate pr-2 font-mono text-[10px] ${h.status === "ok" ? "text-on-surface-variant" : "text-slate-500"}`} title={engineLabel[name] ?? name}>
                         {engineLabel[name] ?? name}
                       </span>
                       <span className={`rounded border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase ${
@@ -279,7 +281,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between border-b border-outline-variant/50 bg-surface-variant/60 p-3">
                 <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
                   <span className="material-symbols-outlined text-sm text-primary">monitoring</span>
-                  Trade Performance
+                  {t("panel.performance")}
                 </h2>
                 <span className="rounded border border-outline-variant bg-surface px-1.5 py-0.5 font-mono text-[9px] uppercase text-slate-400">Sample</span>
               </div>
@@ -306,7 +308,7 @@ export default function DashboardPage() {
             <div className="relative z-10 mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
                 <span className="material-symbols-outlined text-sm text-primary">account_balance_wallet</span>
-                Portfolio
+                {t("panel.portfolio")}
               </h2>
               <Badge className="border-outline-variant bg-surface font-mono text-slate-400">PAPER</Badge>
             </div>
@@ -359,7 +361,7 @@ export default function DashboardPage() {
             <div className="border-b border-outline-variant/50 bg-surface-variant/60 p-3">
               <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
                 <span className="material-symbols-outlined text-sm text-primary">receipt_long</span>
-                Trade History
+                {t("panel.trades")}
               </h2>
             </div>
             <div className="max-h-[320px] overflow-y-auto p-2 font-mono text-xs">
@@ -388,7 +390,7 @@ export default function DashboardPage() {
             <div className="border-b border-outline-variant/50 bg-surface-variant/60 p-3">
               <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
                 <span className="material-symbols-outlined text-sm text-primary">analytics</span>
-                Market Intelligence
+                {t("panel.market_intel")}
               </h2>
             </div>
             {!market ? (
@@ -424,7 +426,7 @@ export default function DashboardPage() {
                     <div className="space-y-1">
                       {market.sector_rotation.slice(0, 5).map((s) => (
                         <div key={s.sector} className="flex items-center gap-2">
-                          <span className="w-28 truncate text-xs capitalize text-slate-300">{s.sector}</span>
+                          <span className="w-28 truncate text-xs capitalize text-slate-300">{s.sector.replace(/_/g, " ")}</span>
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-700">
                             <div className="h-full bg-sky-500" style={{ width: `${s.avg_score}%` }} />
                           </div>
@@ -443,7 +445,7 @@ export default function DashboardPage() {
             <div className="border-b border-outline-variant/50 bg-surface-variant/60 p-3">
               <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-on-surface">
                 <span className="material-symbols-outlined text-sm text-primary">newspaper</span>
-                News Sentiment
+                {t("panel.sentiment")}
               </h2>
             </div>
             <div className="p-4 space-y-3">

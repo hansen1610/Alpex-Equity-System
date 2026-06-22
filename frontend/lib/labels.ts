@@ -17,6 +17,19 @@ export const engineLabel: Record<string, string> = {
   evaluation: "Evaluation",
 };
 
+export const modelLabel: Record<string, string> = {
+  xgboost: "XGBoost",
+  lightgbm: "LightGBM",
+  random_forest: "Random Forest",
+  lstm: "LSTM",
+  transformer: "Transformer",
+};
+
+export const humanize = (s: string | null | undefined): string => {
+  if (!s) return "—";
+  return s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
 export const gradeLabel: Record<string, string> = {
   NO_TRADE: "No Trade",
   WATCHLIST: "Watchlist",
